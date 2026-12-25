@@ -1,0 +1,22 @@
+const L=require('./lib.js');(async()=>{const t=await L.open(8124,{viewport:{width:1280,height:860}});const{p,at}=t;const ok=(n,v)=>console.log(v?'ok  ':'FAIL',n);
+const P=L.puzzles().find(q=>q.title=='The Miracle Sudoku');
+const txt=(r,c)=>p.evaluate(([i])=>[...document.querySelectorAll('#board .t')][i].textContent,[r*9+c]);
+const click=async(r,c,o)=>p.mouse.click(...await at(r,c),o);const dig=n=>p.click(`.dig[data-d="${n}"]`);
+await p.click('#pk-miracle');await p.click(`.row[data-id="${P.id}"]`);await p.click('#b-play');await p.waitForTimeout(1300);await p.click('.pill');await p.waitForTimeout(550);
+await p.screenshot({path:'shots/desk.png'});
+await click(0,0);await dig(7);ok('big digit',await txt(0,0)=='7');await dig(7);ok('same digit clears',await txt(0,0)=='');
+await p.click('#t-corner');await dig(3);await dig(8);ok('corner',await txt(0,0)=='38');await p.click('#t-centre');await dig(1);ok('centre converts',await txt(0,0)=='138');
+await p.click('#b-undo');ok('undo',await txt(0,0)=='38');await p.click('#b-redo');ok('redo',await txt(0,0)=='138');
+await p.click('#t-erase');await click(0,0);ok('eraser',await txt(0,0)=='');
+await p.click('#t-x');await click(1,1);ok('x mark',await p.evaluate(()=>!!document.querySelectorAll('#board .t')[10].querySelector('path')));
+await p.click('#t-pen');await p.click('#t-pen');await click(2,2);ok('pen cycles to orange',await p.evaluate(()=>document.querySelectorAll('#board .k')[20].getAttribute('fill'))=='#c8926f');
+await p.click('#t-big');await click(4,2);await dig(9);ok('given locked',await txt(4,2)=='1');
+await click(0,1);await p.keyboard.press('5');ok('keyboard digit',await txt(0,1)=='5');await p.keyboard.press('ArrowRight');await p.keyboard.press('5');ok('clash red',await p.evaluate(()=>document.querySelectorAll('#board .t')[2].querySelector('text').getAttribute('fill'))=='#ef8379');
+await p.keyboard.press('Delete');await p.keyboard.press('z');ok('z = 19',await txt(0,2)=='19');await click(0,1,{button:'right'});ok('right click erases',await txt(0,1)=='');
+await p.click('#g-help');await p.waitForTimeout(500);await p.click('.pill:has-text("Hint")');await p.waitForTimeout(100);console.log('  hint:',await p.textContent('#txt'));await p.click('.pill:has-text("Show me")');console.log('  more:',(await p.textContent('#txt')).slice(-90));await p.click('.pill:has-text("Close")');await p.waitForTimeout(500);
+await p.click('#g-back');await p.waitForTimeout(700);await p.click(`.row[data-id="${P.id}"]`);ok('resume offered',await p.textContent('#b-play')=='Resume');await p.reload();await p.waitForTimeout(500);
+await p.click('#pk-miracle');await p.click(`.row[data-id="${P.id}"]`);ok('survives reload',await p.textContent('#b-play')=='Resume');await p.click('#b-play');await p.waitForTimeout(1300);await p.click('.pill');await p.waitForTimeout(500);ok('board restored',await txt(0,2)=='19');
+await p.click('#t-trash');await p.waitForTimeout(500);await p.click('.pill:has-text("Clear")');await p.waitForTimeout(500);ok('trash',await txt(0,2)=='');
+for(let i=0;i<81;i++)if(P.given[i]=='.'){await click(Math.floor(i/9),i%9);await p.keyboard.press(P.sol[i]);if(i==39)await p.screenshot({path:'shots/mid.png'})}
+await p.waitForTimeout(1900);ok('win popup',(await p.textContent('#ph'))=='Puzzle solved!');await p.screenshot({path:'shots/win.png'});await p.click('.pill:has-text("Close")');await p.waitForTimeout(900);ok('stars earned '+await p.textContent('#total'),/^4 /.test(await p.textContent('#total')));
+await p.click(`.row[data-id="${P.id}"]`);ok('best time',/BEST TIME/.test(await p.textContent('#best')));console.log('errors',t.errs);await t.done()})().catch(e=>{console.error(e);process.exit(1)});

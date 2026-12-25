@@ -1,0 +1,5 @@
+const L=require('./lib.js');(async()=>{const t=await L.open(8125,{viewport:{width:2240,height:1300}});const src=require('fs').readFileSync(__dirname+'/../game.js','utf8').replace(/^\{/,'').replace(/\}\s*$/,'');
+const n=+process.argv[2]||40;const total=L.puzzles().length;
+await t.p.evaluate(s=>{document.body.innerHTML='<div id="g" style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px;font-size:13px"></div>'+document.body.innerHTML;document.body.style.overflow='auto';document.documentElement.style.overflow='auto';document.getElementById('stage').style.display='none';new Function(s+';window.D=draw;window.PC=paintCell;')()},src);
+for(let k=0;k*n<total;k++){await t.p.evaluate(([l])=>{const g=document.getElementById('g');g.innerHTML='';for(const p of l){const d=document.createElement('div');d.innerHTML='<svg style="width:100%"></svg>'+p.pack[0]+p.n+' '+p.title.slice(0,28);g.append(d);const e=d.firstChild;D(e,p);for(let i=0;i<81;i++)PC(e,i,+p.given[i]||0,0,0,0,0,0)}},[L.puzzles().slice(k*n,k*n+n)]);await t.p.screenshot({path:`shots/sheet${k}.png`})}
+console.log(t.errs);await t.done()})();

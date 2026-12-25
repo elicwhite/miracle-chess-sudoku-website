@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Miracle and chess extras</title>
+<meta name="claude:search" content="A playable sudoku game with extra Miracle Sudoku and Chess Sudoku levels: non-consecutive, knight, king and queen puzzles with killer, thermo, arrow and other hybrids. Pick a puzzle from a star-rated list, then solve it on a dark grid with corner and centre notes, multi-select, highlighter, undo, hints and best times. Teal and charcoal phone-game look, also known as a variant sudoku player or anti-knight sudoku collection.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--navy:#1f3542;--teal:#25647a;--line:#135266;--aqua:#2f8796;--bg:#242424;--tile:#424242;--pale:#e1e1e1;--black:#121212}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--pale);font-family:Arimo,"Liberation Sans",Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%}
+body{position:relative;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #8fd3e2;outline-offset:3px}
+svg{display:block}
+/* the stage is drawn in the recording's own pixels (588 wide) and scaled to fit */
+#stage{position:absolute;top:0;left:0;width:588px;transform-origin:0 0}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.band{position:absolute;top:0;left:-3000px;right:-3000px;background:var(--navy)}
+.sq{position:absolute;border:4px solid var(--aqua);border-radius:7px;color:var(--aqua);display:grid;place-items:center;font-weight:700}
+.sq:active,.tool:active,.dig:active,.pill:active,.wide:active{filter:brightness(1.25)}
+/* list */
+#list .sq{width:60px;height:60px;left:27px;font-size:32px;border-width:3px}
+.tabtop{position:absolute;left:0;width:509px;height:77px;background:var(--black);border-radius:0 16px 0 0;display:flex;align-items:center;padding:12px 0 0 22px;font-size:44px;gap:10px}
+.tabtop svg,.tabbot svg{width:46px;height:46px;flex:none}
+.tabtop small{font-size:34px;color:#999}
+.strip{position:absolute;left:-3000px;right:-3000px;height:13px;background:var(--black)}
+#rows,#detail{position:absolute;left:0;width:588px;background:var(--teal);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#rows::-webkit-scrollbar{display:none}
+.tealbg{position:absolute;left:-3000px;right:-3000px;background:var(--teal)}
+#detail{display:none;overflow:hidden}
+.row{display:block;position:relative;width:100%;height:127.5px;border-bottom:3px solid var(--line);text-align:left}
+.row b,#detail b{position:absolute;left:13px;top:5px;font-weight:400;font-size:46px;line-height:52px;color:#eaf4f7}
+.row i,#detail .kind{position:absolute;left:13px;top:76px;height:38px;line-height:38px;font-style:normal;color:#d9e9ee;white-space:nowrap;display:block}
+.stars{position:absolute;right:18px;top:19px;display:flex;gap:4px}
+.stars svg{width:26px;height:26px}
+.tabbot{position:absolute;left:79px;width:509px;height:77px;background:var(--black);border-radius:0 0 0 16px;display:flex;align-items:center;padding:0 0 10px 22px;gap:22px;font-size:43px;text-align:left}
+#detail .stars{top:19px}
+#pv{position:absolute;left:119px;top:159px;width:350px;height:350px}
+#credit{position:absolute;left:13px;right:13px;top:116px;font-size:23px;line-height:30px;color:#a9cbd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#best{position:absolute;left:0;right:0;text-align:center;font-size:19px;color:#fff}
+#best span{display:block;font-size:49px;line-height:62px}
+.wide{position:absolute;left:122px;width:344px;height:58px;border-radius:9px;background:var(--pale);color:#666;font-size:33px}
+/* game */
+#game .sq{width:65px;height:65px;font-size:38px}
+#time{position:absolute;right:26px;font-size:50px;line-height:58px;color:var(--aqua)}
+#icons{position:absolute;left:24px;height:54px;display:flex;gap:18px;color:var(--aqua);align-items:center}
+#icons svg{height:52px}
+#board{position:absolute;left:17px;width:555px;height:555px;touch-action:none;overflow:visible}
+#board:focus{outline:none}
+.tool{position:absolute;width:92px;height:92px;border-radius:9px;background:var(--tile);color:var(--pale);overflow:hidden}
+.tool svg{width:92px;height:92px}
+.tool[aria-pressed=true]{background:var(--pale);color:var(--tile)}
+.cdot{position:absolute;left:532px;width:40px;height:31px;display:grid;place-items:center}
+.cdot::before{content:"";width:23px;height:23px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #37393a}
+.cdot[aria-pressed=true]::before{box-shadow:0 0 0 3px #e6f0e4}
+.undo{position:absolute;width:72px;height:80px;color:var(--aqua);display:grid;place-items:center}
+.undo svg{width:46px;height:43px}
+.undo:disabled{opacity:.45;cursor:default}
+.dig{position:absolute;width:53px;height:53px;border-radius:50%;background:#414141;font-size:34px;line-height:53px;text-align:center}
+.dig::after{content:"";position:absolute;inset:-12px -4px -16px}
+#board .f{transition:fill .08s,opacity .08s}
+#board text,#pv text,#art text{font-family:Arimo,"Liberation Sans",Arial,Helvetica,sans-serif;pointer-events:none}
+/* popup */
+#shade{position:absolute;top:0;bottom:0;left:-3000px;right:-3000px;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
+#shade.on{opacity:.6;pointer-events:auto}
+#pop{position:absolute;left:19px;width:550px;background:#464646;border-radius:28px;padding:22px 22px 24px;transform:translateY(-1600px);transition:transform .45s cubic-bezier(.3,.7,.3,1);display:flex;flex-direction:column;visibility:hidden}
+#pop.on{transform:none;visibility:visible}
+#pop.out{visibility:visible}
+#pop h2{font-size:38px;line-height:48px;letter-spacing:1px;margin-bottom:26px}
+#txt{overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;-webkit-user-select:text;user-select:text;scrollbar-width:thin}
+#txt p{margin-bottom:1em}#txt p:last-child{margin-bottom:0}
+#txt a{color:#8fd3e2}
+#btns{display:flex;gap:16px;justify-content:center;padding-top:24px;flex-wrap:wrap}
+.pill{min-width:236px;height:84px;padding:0 26px;border-radius:26px;background:var(--teal);font-size:42px}
+.set{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:74px;text-align:left;font-size:32px;gap:18px;border-bottom:2px solid #555}
+.set span:last-child{flex:none;width:84px;height:46px;border-radius:23px;background:#2b2b2b;position:relative;transition:background .15s}
+.set span:last-child::after{content:"";position:absolute;left:5px;top:5px;width:36px;height:36px;border-radius:50%;background:#8a8a8a;transition:transform .15s}
+.set[aria-checked=true] span:last-child{background:var(--aqua)}
+.set[aria-checked=true] span:last-child::after{transform:translateX(38px);background:var(--pale)}
+/* home */
+#home h1{position:absolute;left:32px;right:32px;font-size:46px;line-height:56px;white-space:nowrap;font-weight:700;color:#eaf4f7}
+#home p{position:absolute;left:32px;right:32px;font-size:25px;line-height:33px;color:#8fb9c5}
+#art{position:absolute;left:84px;width:420px;height:420px}
+.pack{position:absolute;left:32px;width:524px;height:104px;border-radius:12px;background:var(--pale);color:#3b3b3b;font-size:40px;display:flex;align-items:center;gap:22px;padding:0 26px;text-align:left}
+.pack svg{height:58px;width:52px;color:var(--teal);flex:none}
+.pack small{margin-left:auto;font-size:28px;color:#666}
+.link{position:absolute;height:64px;font-size:30px;color:#8fd3e2;padding:0 10px}
+claude-share{position:absolute;right:26px}
+#fade{position:absolute;top:0;bottom:0;left:-3000px;right:-3000px;background:#2d2d2d;opacity:0;pointer-events:none;transition:opacity .3s}
+#fade.on{opacity:1;pointer-events:auto}
+#load{position:absolute;left:32px;right:32px;font-size:28px;text-align:center;color:#8fb9c5}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
+</style></head><body>
+<div id="stage">
+ <section class="scene on" id="home" aria-label="Main menu">
+  <div class="band" id="hband"></div>
+  <h1 id="h1">Miracle and chess extras</h1>
+  <p id="sub">More levels for the two sudoku games, set by puzzle makers around the world.</p>
+  <svg id="art" aria-hidden="true"></svg>
+  <button class="pack" id="pk-miracle"></button><button class="pack" id="pk-chess"></button>
+  <button class="link" id="b-about">About the puzzles</button><button class="link" id="b-set0">Settings</button>
+  <claude-share></claude-share>
+ </section>
+ <section class="scene" id="list" aria-label="Puzzle list">
+  <div class="band" id="lband"></div><button class="sq" id="l-back" aria-label="Back to main menu">&lt;</button>
+  <div class="tabtop" id="total"></div><div class="strip" id="st1"></div><div class="tealbg" id="tbg"></div>
+  <div id="rows"></div>
+  <div id="detail"><b id="d-n"></b><div class="kind" id="d-k"></div><div class="stars" id="d-s"></div><div id="credit"></div><svg id="pv" aria-hidden="true"></svg><div id="best"></div>
+   <button class="wide" id="b-play">Play</button><button class="wide" id="b-cancel">Cancel</button></div>
+  <div class="strip" id="st2"></div><button class="tabbot" id="b-sort"></button>
+ </section>
+ <section class="scene" id="game" aria-label="Puzzle">
+  <div class="band" id="gband"></div>
+  <button class="sq" id="g-back" style="left:24px" aria-label="Back to puzzle list">&lt;</button>
+  <button class="sq" id="g-set" style="left:108px" aria-label="Settings"></button>
+  <button class="sq" id="g-help" style="left:192px" aria-label="Rules and hints">?</button>
+  <div id="time" role="timer"></div><div id="icons"></div>
+  <svg id="board" tabindex="0" role="application" aria-label="Sudoku grid. Arrow keys move, 1 to 9 enter digits."></svg>
+  <div id="tools"></div>
+ </section>
+ <div id="shade"></div>
+ <div id="pop" role="dialog" aria-modal="true" aria-labelledby="ph"><h2 id="ph"></h2><div id="txt"></div><div id="btns"></div></div>
+ <div id="fade"></div>
+</div>
+<script src="game.js"></script>
+</body></html>

@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');(async()=>{
+const http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');process.chdir((fs.mkdirSync(root+'/work/shots',{recursive:true}),root+'/work'));
+const srv=http.createServer((q,r)=>{const f=path.join(root,q.url=='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'text/html'});r.end(d)})}).listen(8123);
+const b=await chromium.launch();const errs=[];
+const c=await b.newContext({viewport:{width:392,height:853},deviceScaleFactor:1.5,hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
+await p.goto('http://localhost:8123/');await p.waitForTimeout(700);const S=n=>p.screenshot({path:`shots/${n}.png`});
+await S('home');await p.click('#pk-miracle');await p.waitForTimeout(200);await S('list');
+await p.click('.row:has-text("Puzzle #2")');await p.waitForTimeout(150);await S('detail');await p.click('#b-play');await p.waitForTimeout(1500);await S('rules');
+await p.click('.pill');await p.waitForTimeout(700);
+const bb=await p.locator('#board').boundingBox();const k=bb.width/555*61*(555/555);const vb=await p.evaluate(()=>{const m=document.getElementById('board').getScreenCTM();return{a:m.a,e:m.e,f:m.f}});
+const at=(r,c)=>[vb.e+(c+.5)*61*vb.a,vb.f+(r+.5)*61*vb.a];
+await p.click('#t-multi');
+await p.mouse.move(...at(0,0));await p.mouse.down();for(let r=0;r<9;r++){await p.mouse.move(...at(r,r%2?8:0),{steps:2});await p.mouse.move(...at(r,r%2?0:8),{steps:4})}await p.mouse.up();
+const sel=()=>p.evaluate(()=>[...document.querySelectorAll('#board .f')].filter(f=>f.getAttribute('opacity')>0&&f.getAttribute('fill')=='#25647a').length);
+console.log('selected after drag',await sel());
+for(const n of[1,2,3,4])await p.click(`.dig[data-d="${n}"]`);
+await p.waitForTimeout(150);await S('notes4');
+await p.mouse.move(...at(3,0));await p.mouse.down();await p.mouse.move(...at(3,8),{steps:8});await p.mouse.up();console.log('after row deselect',await sel());
+await p.click('.dig[data-d="5"]');await p.waitForTimeout(150);await S('notes5');
+await p.click('#t-big');await p.mouse.click(...at(4,2));await p.waitForTimeout(150);await S('given');
+await p.mouse.click(...at(4,2));await p.waitForTimeout(100);await p.click('.dig[data-d="5"]');await p.waitForTimeout(150);await S('lit5');
+console.log(errs);
+await b.close();srv.close()})();
