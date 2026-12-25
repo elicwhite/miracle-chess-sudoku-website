@@ -19,6 +19,7 @@ const I={
  arrows:svg(120,130,`<circle cx="32" cy="98" r="24" fill="none" stroke="currentColor" stroke-width="8"/><path d="M50 80L104 24M70 20h36v36" fill="none" stroke="currentColor" stroke-width="8"/>`),
  sandwich:svg(130,130,`<g fill="currentColor"><path d="M10 52Q12 18 65 18t55 34z"/><rect x="6" y="62" width="118" height="14" rx="7"/><path d="M10 86h110v10q0 18-18 18H28Q10 114 10 96z"/></g>`),
  other:svg(120,130,`<path d="M16 100L60 30l44 70" fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="86" r="9" fill="currentColor"/>`),
+ fill:`<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><g fill="currentColor" font-size="15.500" font-weight="700" text-anchor="middle" font-family="Arimo,Arial,sans-serif">${[1,2,3,4,5,6,7,8,9].map(d=>`<text x="${9+(d-1)%3*15}" y="${14.500+Math.floor((d-1)/3)*15}">${d}</text>`).join('')}</g></svg>`,
  gear:`<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M20 2h8l1.200 5.600 3.800 1.600 4.800-3.200 5.700 5.700-3.200 4.800 1.600 3.800L47.500 20v8l-5.600 1.200-1.600 3.800 3.200 4.800-5.700 5.700-4.800-3.200-3.800 1.600L28 47.500h-8l-1.200-5.600-3.800-1.600-4.800 3.200-5.700-5.700 3.200-4.800-1.600-3.800L.5 28v-8l5.600-1.200 1.600-3.800-3.200-4.800 5.700-5.700 4.800 3.200 3.800-1.600zM24 16a8 8 0 100 16 8 8 0 000-16z"/></svg>`,
  trash:svg(92,92,`<g fill="none" stroke="currentColor" stroke-width="2.600"><path d="M22 25.500H69V31H22zM37 25V20.500H54V25M25 35.500L34.500 75H56.500L66 35.500Z"/><path d="M38.500 42L40 69M45.500 42V69M52.500 42L51 69" stroke-width="2.800"/></g>`),
  eraser:svg(92,92,`<g fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M43.500 17L74.500 35 52.500 73.500 70 74.500M43.500 17L20 57.500Q17 63 23 67L36 74.500H52M25 51L54 68"/></g>`),
@@ -114,7 +115,7 @@ function layout(){
  const t=L(76,169);h('lband',t+77);y('l-back',L(8,38));y('total',t);y('st1',t+76);const a=t+89,b=H-L(96,130);y('rows',a);h('rows',b-a);y('detail',a);h('detail',b-a);y('tbg',a);h('tbg',b-a);y('st2',b);y('b-sort',b+12);
  const hh=b-a,q=Math.max(0,hh-560);$('best').style.top=509+Math.min(24,q*.08)+'px';$('b-cancel').style.top=hh-58-Math.min(48,Math.max(12,(hh-690)*.3+12))+'px';$('b-play').style.top=hh-58-77-Math.min(48,Math.max(12,(hh-690)*.3+12))+'px';
  // game
- const g=L(14,91)+e/2,gb=L(156,309)+e;for(const i of['g-back','g-set','g-help'])y(i,g);y('time',g+3);y('icons',g+L(76,91));h('gband',gb);const bt=gb+L(14,22);y('board',bt);
+ const g=L(14,91)+e/2,gb=L(156,309)+e;for(const i of['g-back','g-set','g-help','g-fill'])y(i,g);y('time',g+3);y('icons',g+L(76,91));h('gband',gb);const bt=gb+L(14,22);y('board',bt);
  const t1=bt+555+L(26,64),t2=t1+102,t3=t2+L(112,122);document.querySelectorAll('[data-r]').forEach(n=>n.style.top={1:t1,2:t2,3:t3}[n.dataset.r]+(+n.dataset.o||0)+'px');
  // popup
  y('pop',L(20,88)+e/2);$('pop').style.maxHeight=H-L(40,196)-e+'px';if($('pop').classList.contains('on'))fit();
@@ -154,7 +155,7 @@ function settings(){const mk=()=>SET.map(([k,l])=>{const b=document.createElemen
 function about(){const n=all.length,u=all.filter(p=>p.proof=='unique').length;pop('About the puzzles',[para(`These ${n} puzzles were published on the Cracking the Cryptic channel and website between 2019 and ${all.reduce((m,p)=>Math.max(m,+p.date.slice(0,4)),0)}. Each one names its setter and links to the original.`),para(`A solver checked every rule set: ${u} have exactly one solution${n>u?`, and the other ${n-u} use the solution supplied by the setter`:''}.`),para('Stars follow the difficulty rating on the Cracking the Cryptic website.'),para('This is a fan-made page. It is not connected with Studio Goya or Cracking the Cryptic. The official Miracle Sudoku and Chess Sudoku apps have 100 puzzles each and hints written by Simon and Mark.')])}
 
 /* ---------- game state ---------- */
-let G,sel=new Set(),cur=-1,tool='big',prev='big',pen=1,lit=0,past=[],next=[],el=0,tick=0,solved=false,hintCells=[],warned=false,peers=[];
+let G,sel=new Set(),cur=-1,tool='big',prev='big',pen=1,lit=0,past=[],next=[],el=0,tick=0,solved=false,hintCells=[],warned=false,peers=[],nine=null,house=[];
 const blank=()=>({d:Array(81).fill(0),c:Array(81).fill(0),m:Array(81).fill(0),k:Array(81).fill(0),x:Array(81).fill(0)});
 const packS=g=>[g.d.join(''),g.c.map(v=>(v>>1).toString(36)).join(','),g.m.map(v=>(v>>1).toString(36)).join(','),g.k.join(''),g.x.join('')].join('|');
 const unpack=s=>{const[d,c,m,k,x]=s.split('|'),n=t=>[...t].map(Number),b=t=>t.split(',').map(v=>parseInt(v||'0',36)<<1);return{d:n(d),c:b(c),m:b(m),k:n(k),x:n(x)}};
@@ -164,13 +165,13 @@ function buildPeers(sp){const R=Array.from({length:81},()=>new Set()),reg=sp.reg
  const off=(ds)=>{for(let i=0;i<81;i++){const[r,c]=RC(i);for(const[a,b]of ds)if(r+a>=0&&r+a<9&&c+b>=0&&c+b<9)R[i].add((r+a)*9+c+b)}};
  if(sp.knight)off([[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]);if(sp.king)off([[1,1],[1,-1],[-1,1],[-1,-1]]);
  for(const k of sp.diag||[])link(Array.from({length:9},(_,i)=>k?i*9+8-i:i*10));
- for(const[,cs]of sp.cages||[])if(cs.length<=9)link(cs);
+ for(const[,cs]of sp.cages||[])if(cs.length<=9)link(cs);for(const cs of sp.apart||[])link(cs);
  return R}
 const queen=i=>{const o=[],[r,c]=RC(i);for(let k=1;k<9;k++)for(const[a,b]of[[k,k],[k,-k],[-k,k],[-k,-k]])if(r+a>=0&&r+a<9&&c+b>=0&&c+b<9)o.push((r+a)*9+c+b);return o};
 const near=i=>{const[r,c]=RC(i),o=[];if(r)o.push(i-9);if(r<8)o.push(i+9);if(c)o.push(i-1);if(c<8)o.push(i+1);return o};
-const sees=(i,v)=>P.spec.queen&&P.spec.queen.includes(v)?new Set([...peers[i],...queen(i)]):peers[i];
-function start(p,quiet){P=p;peers=buildPeers(p.spec);const s=save[p.id];const go=s?.g&&!s.fin;G=go?unpack(s.g):blank();el=go?s.el||0:0;sel=new Set();cur=-1;tool=prev='big';lit=0;past=[];next=[];solved=false;hintCells=[];warned=false;
- const sp=p.spec,ic=[];for(const k of['nonconsec','knight','king','queen','cages','thermos','arrows','sandwich'])if(sp[k])ic.push(I[k]);const std=['nonconsec','knight','king','queen','cages','thermos','arrows','sandwich','slow'];if(Object.keys(sp).some(k=>!std.includes(k))||!ic.length)ic.push(I.other);$('icons').innerHTML=ic.join('');
+const sees=(i,v)=>P.spec.queen&&P.spec.queen.includes(v)?new Set([...peers[i],...queen(i)]):v==9&&nine?nine[i]:peers[i];
+function start(p,quiet){P=p;peers=buildPeers(p.spec);nine=p.spec.nines?buildPeers({...p.spec,knight:1,king:1}):null;house=buildPeers({regions:p.spec.regions});const s=save[p.id];const go=s?.g&&!s.fin;G=go?unpack(s.g):blank();el=go?s.el||0:0;sel=new Set();cur=-1;tool=prev='big';lit=0;past=[];next=[];solved=false;hintCells=[];warned=false;
+ const sp=p.spec,ic=[];for(const k of['nonconsec','knight','king','queen','cages','thermos','arrows','sandwich'])if(sp[k]||sp.nines&&(k=='knight'||k=='king'))ic.push(I[k]);const std=['nines','nonconsec','knight','king','queen','cages','thermos','arrows','sandwich','slow'];if(Object.keys(sp).some(k=>!std.includes(k))||!ic.length)ic.push(I.other);$('icons').innerHTML=ic.join('');
  draw($('board'),p,true);show('game');layout();paint();clock();if(!quiet)setTimeout(()=>rulesPop(true),420)}
 function clock(){$('time').textContent=set.clock?fmt(el):''}
 setInterval(()=>{const n=performance.now();if(scene=='game'&&P&&!solved&&!document.hidden){const o=Math.floor(el);el+=Math.min(1,(n-tick)/1000);if(Math.floor(el)!=o){clock();if(Math.floor(el)%15==0)store()}}tick=n},200);tick=performance.now();
@@ -193,10 +194,41 @@ function paint(){const E=$('board'),one=sel.size==1?[...sel][0]:-1,v=one>=0?val(
 const open=()=>[...sel].filter(i=>!+P.given[i]);
 function digit(n){hintCells=[];if(!sel.size){lit=lit==n?0:n;return paint()}
  const mode=tool=='multi'?'corner':['corner','centre'].includes(tool)?tool:'big',c=open();if(!c.length)return;
- change(()=>{if(mode=='big'){const off=c.every(i=>G.d[i]==n);c.forEach(i=>G.d[i]=off?0:n);return}
+ change(()=>{if(mode=='big'){const off=c.every(i=>G.d[i]==n);c.forEach(i=>{G.d[i]=off?0:n;if(!off)for(const j of house[i]){G.c[j]&=~(1<<n);G.m[j]&=~(1<<n)}});return}
   const A=mode=='corner'?G.c:G.m,B=mode=='corner'?G.m:G.c,q=c.filter(i=>!G.d[i]);if(!q.length)return;
   if(!set.dual)q.forEach(i=>{if(B[i]){A[i]|=B[i];B[i]=0}});
   const off=q.every(i=>A[i]>>n&1);q.forEach(i=>A[i]=off?A[i]&~(1<<n):A[i]|1<<n)})}
+/* Fill notes: every digit that the placed digits still allow under the puzzle's main rules. Clues such as cage totals,
+   thermometers, lines and dots are left for the solver, and so are patterns like an X-wing.
+   MAIN holds the grid-wide rules only a few puzzles have. Each says whether d at row r, column c clashes with e at row y, column x. */
+const beside=(r,c,y,x)=>Math.abs(r-y)+Math.abs(c-x)==1,onDiag=(r,c,y,x)=>Math.abs(r-y)==Math.abs(c-x),rising=(r,c,y,x)=>r+c==y+x&&Math.abs(r-y)==1,hop=(r,c,y,x)=>Math.abs((r-y)*(c-x))==2,boxOf=(r,c)=>Math.floor(r/3)*3+Math.floor(c/3);
+const befriends=(d,e,r,c,y,x)=>(d==r+1||d==c+1||d==boxOf(r,c)+1)&&(r==y&&(x==d-1)!=(e==c+1)||c==x&&(y==d-1)!=(e==r+1));
+const MAIN={
+ noDouble:(d,e,...q)=>beside(...q)&&(d==2*e||e==2*d),
+ noFiveTen:(d,e,...q)=>beside(...q)&&(d+e==5||d+e==10),
+ dutch:(d,e,r,c,y,x)=>r+c==y+x&&(d==e||Math.abs(r-y)==1&&Math.abs(d-e)<4),
+ antiRatio:(d,e,r,c,y,x)=>beside(r,c,y,x)&&[2,3,4,5].some(k=>d==k*e||e==k*d)||boxOf(r,c)==boxOf(y,x)&&(r==y&&d%3==e%3||c==x&&Math.ceil(d/3)==Math.ceil(e/3)),
+ eleven:(d,e,...q)=>rising(...q)&&d+e>11,
+ oneOrEight:(d,e,...q)=>rising(...q)&&![1,8].includes(Math.abs(d-e)),
+ disjoint:(d,e,r,c,y,x)=>d==e&&r%3==y%3&&c%3==x%3,
+ distance:(d,e,r,c,y,x)=>d==e&&onDiag(r,c,y,x)&&Math.abs(r-y)<d,
+ boxKnight:(d,e,r,c,y,x)=>hop(r,c,y,x)&&boxOf(r,c)==boxOf(y,x)&&Math.abs(d-e)==1,
+ knightSums:(d,e,...q)=>hop(...q)&&(d+e==5||d+e==15),
+ evenBishop:(d,e,...q)=>d==e&&[2,6,8].includes(d)&&onDiag(...q),
+ lightBishop:(d,e,r,c,y,x)=>d==e&&(r+c)%2==0&&onDiag(r,c,y,x),
+ daniel:(d,e,r,c,y,x)=>d==e&&d%2==0&&onDiag(r,c,y,x)&&Math.abs(r-y)==1||hop(r,c,y,x)&&(d-e)%2==0&&(boxOf(r,c)==4||boxOf(y,x)==4)||beside(r,c,y,x)&&d+e==10&&!P.spec.xv.some(([,a,b])=>a+b==r*9+c+y*9+x&&(a==r*9+c||b==r*9+c)),
+ wrapNines:(d,e,r,c,y,x)=>{const a=Math.abs(r-y),b=Math.abs(c-x);return d==9&&e==9&&Math.min(a,9-a)*Math.min(b,9-b)==2},
+ indexing:(d,e,r,c,y,x)=>r==y&&(d==x+1)!=(e==c+1),
+ indexing159:(d,e,r,c,y,x)=>r==y&&(c%4==0||x%4==0)&&(d==x+1)!=(e==c+1),
+ friendly:(d,e,r,c,y,x)=>befriends(d,e,r,c,y,x)||befriends(e,d,y,x,r,c),
+ ordered:(d,e,r,c,y,x)=>{const b=boxOf(r,c);return b==boxOf(y,x)&&d%2==e%2&&d%2!=b%2&&(d<e)!=(r*9+c<y*9+x)}};
+const threes=(i,d)=>{const[r,c]=RC(i),at=(y,x)=>y<0||y>8||x<0||x>8?0:val(y*9+x);return[[0,1],[1,0],[1,1],[1,-1]].some(([a,b])=>[[1,2],[-1,1],[-2,-1]].some(([m,n])=>{const u=at(r+a*m,c+b*m),v=at(r+a*n,c+b*n);return u&&v&&(d+u+v)%3}))};
+function allowed(i){const sp=P.spec,[r,c]=RC(i),main=P.main||[];let m=0;
+ for(let d=1;d<10;d++){if(sp.even?.includes(i)&&d%2||sp.odd?.includes(i)&&!(d%2))continue;const S=sees(i,d);let ok=true;
+  for(let j=0;j<81&&ok;j++){const e=val(j);if(!e||j==i)continue;const[y,x]=RC(j);if(e==d&&S.has(j)||sp.nonconsec&&Math.abs(d-e)==1&&beside(r,c,y,x)||main.some(k=>MAIN[k]?.(d,e,r,c,y,x)))ok=false}
+  if(ok&&!(main.includes('threes')&&threes(i,d)))m|=1<<d}return m}
+// cells that already have notes only lose digits, so nothing the player ruled out comes back
+function fillNotes(){if(!P||solved)return;change(()=>{for(let i=0;i<81;i++){if(val(i))continue;const m=allowed(i);if(G.c[i]|G.m[i]){G.c[i]&=m;G.m[i]&=m}else G.c[i]=m}})}
 function wipe(cs){for(const i of cs)if(!+P.given[i]){if(G.d[i])G.d[i]=0;else{G.c[i]=G.m[i]=0;G.x[i]=0}}}
 function pick(t){if(solved)return;if(t=='pen'&&tool=='pen')pen=pen%3+1;else if(t=='multi'&&tool=='multi')tool=prev;else{if(t=='multi'&&['big','corner','centre'].includes(tool))prev=tool;if(['big','corner','centre'].includes(t))prev=t;tool=t}paint()}
 function trash(){if(solved)return;pop('Start again?','Everything you have entered will be cleared. The clock keeps running, and undo brings it back.',[['Clear',()=>{change(()=>{G=blank()});sel.clear();lit=0;paint()}],['Cancel']])}
@@ -268,7 +300,7 @@ function hint(){const h=hintFind();pop('Hint',h.text,[['Show me',()=>{hintCells=
 {const T=[['trash',22,1,I.trash,'Clear the grid'],['multi',124,1,'','Select several cells'],['erase',226,1,I.eraser,'Eraser'],['x',328,1,I.cross,'Mark a cell with an X'],['pen',430,1,'','Highlighter'],['big',22,2,I.big,'Digits'],['corner',124,2,I.corner,'Corner notes'],['centre',226,2,I.centre,'Centre notes']];
  $('tools').innerHTML=T.map(([k,x,r,ic,l])=>`<button class="tool" id="t-${k}" ${k=='trash'?'':`data-t="${k}"`} data-r="${r}" style="left:${x}px" aria-label="${l}" title="${l}">${ic}</button>`).join('')+[1,2,3].map(c=>`<button class="cdot" data-c="${c}" data-r="1" data-o="${(c-1)*30.500}" style="--c:${COL[c]}" aria-label="${['Green','Orange','Pink'][c-1]} highlighter"></button>`).join('')+`<button class="undo" id="b-undo" data-r="2" data-o="7" style="left:347px" aria-label="Undo">${I.undo}</button><button class="undo" id="b-redo" data-r="2" data-o="7" style="left:433px" aria-label="Redo">${I.redo}</button>`+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="dig" data-d="${n}" data-r="3" style="left:${18.500+(n-1)*62.250}px">${n}</button>`).join('');}
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;if(b.id=='t-trash')trash();else if(b.dataset.t)pick(b.dataset.t);else if(b.dataset.d)digit(+b.dataset.d);else if(b.dataset.c){pen=+b.dataset.c;tool='pen';paint()}else if(b.id=='b-undo')step(past,next);else if(b.id=='b-redo')step(next,past)});
-$('g-set').innerHTML=I.gear;$('g-set').onclick=$('b-set0').onclick=settings;$('g-help').onclick=()=>rulesPop(false);$('icons').onclick=()=>rulesPop(false);$('g-back').onclick=()=>leave();$('l-back').onclick=()=>openRow?(closeDetail(),$('rows').scrollTop=rowsTop[pack]||0):(renderHome(),show('home'));
+$('g-set').innerHTML=I.gear;$('g-fill').innerHTML=I.fill;$('g-fill').onclick=fillNotes;$('g-set').onclick=$('b-set0').onclick=settings;$('g-help').onclick=()=>rulesPop(false);$('icons').onclick=()=>rulesPop(false);$('g-back').onclick=()=>leave();$('l-back').onclick=()=>openRow?(closeDetail(),$('rows').scrollTop=rowsTop[pack]||0):(renderHome(),show('home'));
 $('b-about').onclick=about;for(const k of['miracle','chess'])$('pk-'+k).onclick=()=>all.length&&openList(k);
 $('rows').onclick=e=>{const b=e.target.closest('.row');if(b)openDetail(all.find(p=>p.id==b.dataset.id))};$('b-cancel').onclick=()=>{closeDetail();$('rows').scrollTop=rowsTop[pack]||0;hot()};$('b-play').onclick=()=>{const p=openRow;fadeTo(()=>start(p))};
 $('b-sort').onclick=()=>{sortBy=(sortBy+1)%SORT.length;ls.put('sort',sortBy);closeDetail();renderList();$('rows').scrollTop=0};
@@ -282,6 +314,7 @@ addEventListener('keydown',e=>{if(popped()){if(e.key=='Escape'&&!solved)unpop();
  if(k=='delete'||k=='backspace'){stop();return change(()=>wipe(sel))}if(k=='escape'){sel.clear();lit=0;return paint()}
  if(k=='z')return change(()=>{const q=open().filter(i=>!G.d[i]),m=1<<1|1<<9,off=q.every(i=>G.m[i]==m);q.forEach(i=>{G.m[i]=off?0:m;if(!set.dual)G.c[i]=0})});
  if(k=='x')return change(()=>{const q=open(),off=q.every(i=>G.x[i]);q.forEach(i=>G.x[i]=off?0:1)});if(k=='c')return change(()=>{const q=[...sel],off=q.every(i=>G.k[i]==pen);q.forEach(i=>G.k[i]=off?0:pen)});
+ if(k=='f')return fillNotes();
  const t={q:'multi',w:'erase',e:'x',r:'pen',a:'big',s:'corner',d:'centre'}[k];if(t)pick(t)});
 addEventListener('resize',layout);document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene=='game'){store();flush()}});addEventListener('pagehide',()=>{if(scene=='game')store()});
 

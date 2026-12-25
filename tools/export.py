@@ -59,6 +59,16 @@ def rules_for(o):
     if o['pad']=='k1h02y7ke0':
         t=re.sub(r'\s*\(Please note[^)]*\)\.?','',o['rules']); assert t!=o['rules']; return t.replace('white squares','light squares').replace('each white diagonal','each light diagonal')
     return o['rules']
+# grid-wide rules that only a few puzzles have: names are the keys of MAIN in game.js (plus 'threes')
+MAIN={'rLNbnB6FnD':'noDouble','9n35i2v0ov':'noDouble','F4nDB4d9h7':'noFiveTen','BLJqNdB389':'noFiveTen','hfpFTGNLrr':'dutch','6QfQ4hB79q':'antiRatio','z44mcyjr8y':'eleven','mgfzel558v':'oneOrEight',
+ '6B6T8TLbFH':'disjoint','MFRjh3MF9t':'distance','q7nxdos135':'boxKnight','e65gt211wt':'knightSums','pblc50fmga':'evenBishop','k1h02y7ke0':'lightBishop','cveeva5iz3':'daniel','n837muu8j6':'wrapNines',
+ '2ftJ4jLbDG':'indexing','james-sinclair/159-miracle':'indexing159','Pbh6rNGPdg':'friendly','94c0vtokc3':'ordered','dHq6Q9nhhd':'threes'}
+APART={'yymnj1pfww','rit0vqqp1o'}  # cages with no total whose digits still may not repeat
+def spec_for(o,s,G):
+    e=enc(s)
+    if o['pad']=='NbqQ2HhP4P': e.pop('king');e.pop('knight');e['nines']=1  # its king and knight rules bind only the 9s
+    if o['pad'] in APART: e['apart']=[g[1] for g in G if not g[0]]; assert e['apart']
+    return e
 def chess_ok(sol,s):
     M=([(1,1),(1,-1)] if s.get('king') else[])+([(1,2),(2,1),(1,-2),(2,-1)] if s.get('knight') else[])
     return all(sol[r*9+c]!=sol[(r+a)*9+c+b] for r in range(9) for c in range(9) for a,b in M if r+a<9 and 0<=c+b<9)
@@ -95,7 +105,8 @@ for o in list(res.values())+extra:
     elif nc and s.get('king') and s.get('knight'): kind=' '.join(ex+['Miracle Sudoku'])
     else: kind=' '.join((['Non-Consecutive'] if nc else[])+ex+[{'king':'King','knight':'Knight','queen':'Queen'}[c] for c in chess]+['Sudoku'])
     g=81-giv.count('.'); st=STAR.get(o['diff'],4); st+=1 if g==0 and st<8 else 0; st-=1 if g>=14 else 0
-    out.append(dict(id=o.get('key',o['pad']).replace('/','__'),pack=pack,title=o['title'].strip(),by=(o['setter'] or 'Unknown').replace('Michell Lee','Mitchell Lee'),date=o['date'],kind=kind,stars=max(1,st),given=giv,sol=sol,rules=rules_for(o),spec=enc(s),draw=draw,ctc=o['id'],pad=o['pad'],proof='unique' if o['status']=='unique' else 'setter'))
+    out.append(dict(id=o.get('key',o['pad']).replace('/','__'),pack=pack,title=o['title'].strip(),by=(o['setter'] or 'Unknown').replace('Michell Lee','Mitchell Lee'),date=o['date'],kind=kind,stars=max(1,st),given=giv,sol=sol,rules=rules_for(o),spec=spec_for(o,s,G),draw=draw,ctc=o['id'],pad=o['pad'],proof='unique' if o['status']=='unique' else 'setter'))
+    if o['pad'] in MAIN: out[-1]['main']=[MAIN[o['pad']]]
 out.sort(key=lambda p:(p['pack']!='miracle',p['date'],p['id']))
 c={}
 for p in out: c[p['pack']]=c.get(p['pack'],0)+1; p['n']=c[p['pack']]
