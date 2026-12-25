@@ -16,14 +16,9 @@ Opening `index.html` straight from disk does not work, because the page fetches 
 
 ## Deployment
 
-Every push to `main` deploys `index.html`, `game.js`, `puzzles.json` and `hints/` to GitHub Pages through `.github/workflows/deploy.yml`, for https://sudoku.eli-white.com. It can also be started by hand from the Actions tab.
+The site is at https://www.eli-white.com/miracle-chess-sudoku-website/.
 
-One-time setup:
-
-1. In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. A private repository needs a paid GitHub plan for this. The site itself is public either way.
-2. On the same page, enter `sudoku.eli-white.com` as the custom domain. With this kind of deployment, GitHub ignores a `CNAME` file, so the domain is only set there.
-3. At the domain's DNS provider, add a `CNAME` record for `sudoku` that points to `elicwhite.github.io`.
-4. When GitHub's DNS check passes, turn on **Enforce HTTPS**.
+Every push to `main` deploys `index.html`, `game.js`, `puzzles.json` and `hints/` to GitHub Pages through `.github/workflows/deploy.yml`. It can also be started by hand from the Actions tab. In the repository's **Settings → Pages**, **Source** has to be **GitHub Actions**.
 
 On this site, progress is kept in the browser only.
 
