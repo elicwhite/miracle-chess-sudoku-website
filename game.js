@@ -193,8 +193,10 @@ function paint(){const E=$('board'),one=sel.size==1?[...sel][0]:-1,v=one>=0?val(
 /* ---------- entering things ---------- */
 const open=()=>[...sel].filter(i=>!+P.given[i]);
 function digit(n){hintCells=[];if(!sel.size){lit=lit==n?0:n;return paint()}
- const mode=tool=='multi'?'corner':['corner','centre'].includes(tool)?tool:'big',c=open();if(!c.length)return;
- change(()=>{if(mode=='big'){const off=c.every(i=>G.d[i]==n);c.forEach(i=>{G.d[i]=off?0:n;if(!off)for(const j of house[i]){G.c[j]&=~(1<<n);G.m[j]&=~(1<<n)}});return}
+ const c=open();if(!c.length)return;
+ // with several cells selected a digit is always a note, of the kind those cells already use
+ const mode=tool=='multi'?'corner':['corner','centre'].includes(tool)?tool:sel.size<2?'big':c.some(i=>!G.d[i]&&G.m[i])&&!c.some(i=>!G.d[i]&&G.c[i])?'centre':'corner';
+ change(()=>{if(mode=='big'){const[i]=c;if(G.d[i]==n)G.d[i]=0;else{G.d[i]=n;for(const j of house[i]){G.c[j]&=~(1<<n);G.m[j]&=~(1<<n)}}return}
   const A=mode=='corner'?G.c:G.m,B=mode=='corner'?G.m:G.c,q=c.filter(i=>!G.d[i]);if(!q.length)return;
   if(!set.dual)q.forEach(i=>{if(B[i]){A[i]|=B[i];B[i]=0}});
   const off=q.every(i=>A[i]>>n&1);q.forEach(i=>A[i]=off?A[i]&~(1<<n):A[i]|1<<n)})}

@@ -16,6 +16,15 @@ const mid=await all();await p.click('#g-fill');a=await all();ok('second press do
 // centre notes are cleared too
 await p.click('#t-trash');await p.waitForTimeout(500);await p.click('.pill:has-text("Clear")');await p.waitForTimeout(500);await p.click('#t-centre');await click(0,5);await p.click('.dig[data-d="8"]');await p.click('.dig[data-d="3"]');await p.click('#t-big');await click(0,8);await p.click('.dig[data-d="8"]');ok('centre notes cleared',(await all())[5]=='3');
 await p.click('.dig[data-d="8"]');await click(8,0);await p.keyboard.press('f');a=await all();ok('F key fills, existing notes kept',a[5]=='3'&&a[0]=='123456789');
+// several cells selected with the big digit tool: a digit is only ever a note
+await go('The Miracle Sudoku');await p.click('#t-trash');await p.waitForTimeout(500);await p.click('.pill:has-text("Clear")');await p.waitForTimeout(500);await p.click('#t-big');const drag=async(r,c,k)=>{await p.mouse.move(...await at(r,c));await p.mouse.down();for(let x=c+1;x<=k;x++)await p.mouse.move(...await at(r,x),{steps:4});await p.mouse.up()};
+const row=async()=>(await all()).slice(72,78),same=async(n,w)=>{const g=JSON.stringify(await row());ok(n+(g==w?'':' got '+g),g==w)},bigs=()=>p.evaluate(()=>[...document.querySelectorAll('#board .t text')].filter(n=>+n.getAttribute('font-size')>30).length);
+await click(8,1);await p.click('.dig[data-d="6"]');await click(8,1);await click(8,3);await p.click('#t-corner');await p.click('.dig[data-d="2"]');await click(8,3);await p.click('#t-big');const nb=await bigs();
+await drag(8,0,5);await p.click('.dig[data-d="2"]');await same('several cells: note added where it is missing, digit cell left alone','["2","6","2","2","2","2"]');
+await p.click('.dig[data-d="5"]');await same('second note','["25","6","25","25","25","25"]');
+await p.click('.dig[data-d="2"]');await same('note removed when all have it','["5","6","5","5","5","5"]');await p.keyboard.press('7');ok('same from the keyboard',(await row())[0]=='57');
+ok('no digit was entered',await bigs()==nb&&nb>0);await p.click('#b-undo');await p.click('#b-undo');ok('undo steps back one press at a time',(await row())[0]=='25');
+await p.click('#g-fill');await p.screenshot({path:'shots/multi.png'});
 // a digit typed over the notes, irregular boxes, and a rule that binds only the 9s
 const N=await go("New Year's Miracle");await p.click('#g-fill');const b0=await all(),g=N.spec.regions.find(q=>q.includes(0)),free=g.find(i=>N.given[i]=='.');await click(Math.floor(free/9),free%9);await p.keyboard.press(N.sol[free]);a=await all();ok('irregular boxes',g.every(i=>i==free||N.given[i]!='.'||!a[i].includes(N.sol[free]))&&b0[g.find(i=>i!=free)].includes(N.sol[free]));
 await go('Miracle Once Again');await click(4,4);await p.keyboard.press('5');await p.click('#g-fill');a=await all();ok('5 leaves a knight\'s move alone',a[2*9+3].includes('5'));await p.keyboard.press('9');await p.click('#g-fill');a=await all();ok('9 clears a knight\'s move',!a[2*9+3].includes('9'));
