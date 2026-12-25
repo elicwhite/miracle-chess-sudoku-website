@@ -188,6 +188,8 @@ function paint(){const E=$('board'),one=sel.size==1?[...sel][0]:-1,v=one>=0?val(
   const q=E._f[i];if(f)q.setAttribute('fill',f);q.setAttribute('opacity',f?(c?.62:1):0);E._k[i].setAttribute('fill',c?COL[c]:'none');E._k[i].setAttribute('opacity',.62)}
  $('ring').innerHTML=hintCells.map(i=>`<rect x="${i%9*U+4}" y="${Math.floor(i/9)*U+4}" width="${U-8}" height="${U-8}" rx="4" fill="none" stroke="#ffe08a" stroke-width="3.500"/>`).join('');
  for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t==tool);$('t-multi').innerHTML=multi(tool=='multi');$('t-pen').innerHTML=I.pen(COL[pen]);document.querySelectorAll('.cdot').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c==pen));
+ // a digit that is on the grid nine times is done: grey, but still there to tap for highlighting
+ const left=Array(10).fill(9);for(let i=0;i<81;i++)left[val(i)]--;document.querySelectorAll('.dig').forEach(b=>{const n=+b.dataset.d,done=left[n]<=0;b.classList.toggle('done',done);b.setAttribute('aria-label',done?n+', all placed':n)});
  $('b-undo').disabled=!past.length||solved;$('b-redo').disabled=!next.length||solved;clock()}
 
 /* ---------- entering things ---------- */

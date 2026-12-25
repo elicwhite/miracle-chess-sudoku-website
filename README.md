@@ -49,6 +49,7 @@ Added on top of the app:
 
 - Entering a digit removes it from the notes in its row, column and box.
 - With several cells selected, a digit is always a note: it is added where it is missing, or removed when every empty cell in the selection has it.
+- A digit's button turns grey once all nine are on the grid. Tapping it still highlights that digit.
 - The notes button in the header, or the F key, fills every empty cell with the digits that the placed digits still allow. It uses row, column and box, chess and non-consecutive rules, no-repeat diagonals and cages, even and odd cells, and the grid-wide rules that a few puzzles have. It ignores clues such as cage totals, thermometers, lines and dots, and patterns such as an X-wing. Cells that already have notes only lose digits, so nothing removed by hand comes back.
 
 ## Hints
@@ -72,7 +73,7 @@ The tests need Node and Playwright with Chromium. They start their own server.
 | Command | Checks |
 | --- | --- |
 | `node tools/func.js` | Every tool, undo, saving, hints and solving a puzzle |
-| `node tools/clear.js` | The notes button, digits clearing notes, and notes in several cells |
+| `node tools/clear.js` | The notes button, digits clearing notes, notes in several cells, and finished digits turning grey |
 | `node tools/notes.js` | Filled notes on every puzzle, at several stages, always keep the right digit |
 | `node tools/play.js` | The moves from the screen recording |
 | `node tools/cloud.js` | Saves carrying over to a second device, using a stand-in for artifact storage |
