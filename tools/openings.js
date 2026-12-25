@@ -1,0 +1,19 @@
+// Opening hints written by hand, for two puzzles whose own rules the solver in logic.js doesn't know. The solver carries on from there.
+// tools/check_openings.py proves them. Each hint: technique, question, reasoning, digits placed as 'r1c9=9 …' (may be empty).
+const stack=(h,from,to)=>h.flatMap((n,c)=>Array.from({length:n},(_,k)=>[9-n+k+1,c+1,9-k])).filter(([,,d])=>d<=from&&d>=to).sort((a,b)=>b[2]-a[2]||a[0]-b[0]).map(([r,c,d])=>`r${r}c${c}=${d}`).join(' ');
+const H=[1,4,7,2,5,8,3,6,9];
+module.exports={
+ // Miracle Once Again
+ NbqQ2HhP4P:[
+  ['circles','How many circles are there altogether? What does that say about the digits in them?','The boxes hold 1+2+3+4+5+6+7+8+9 = 45 circles. A digit that is in a circle is in that many of them, and 1 to 9 also add up to 45. So every digit is used: all nine 9s are in circles, eight of the 8s, seven of the 7s and so on.',''],
+  ['circles','Circles pile up from the bottom of each column. If every 9 is in a circle, how tall must the piles be?','The 9 in row 1 needs a pile 9 tall. The 9 in row 2 needs another one at least 8 tall, and so on down to row 9. Piles of 9, 8, 7, 6, 5, 4, 3, 2 and 1 already use all 45 circles, so those are the heights, and each pile has a 9 on top.',''],
+  ['circles','Box 1 has one circle, box 2 has two and box 3 has three. Which boxes hold the 9s of rows 1, 2 and 3?','Only the piles 9, 8 and 7 tall reach the top boxes, with 3, 2 and 1 circles there. So the 9 of row 1 is in box 3, row 2 in box 2 and row 3 in box 1. Counting the other boxes the same way puts the 9s of rows 4 to 9 in boxes 6, 5, 4, 9, 8 and 7.',''],
+  ['common','9s can’t be a king’s or knight’s move apart. How many columns apart must the 9s of two neighbouring rows be?','At least 3. In rows 1 to 3 the 9s climb one row at a time from box 1 to box 3, and it’s the same in rows 4 to 6 and 7 to 9. All nine need different columns, so every step is exactly 3 columns, as in r3c1, r2c4 and r1c7.',''],
+  ['common','That leaves three slanted lines of 9s. In which order do they go, if every 9 also shares a diagonal with another 9?','They have to start in r3c3, r6c2 and r9c1. In any other order, two 9s are a king’s or knight’s move apart or some 9 has no partner on a diagonal.',stack(H,9,9)],
+  ['circles','Eight of the nine 8s are in circles. Which row’s 8 is not? Where does that put the rest?','Row 1 has one circle and it holds a 9, so that row’s 8 is the odd one out. Row 2’s other circle is r2c9, so it is 8. In row 3 the 8 can’t be in c9 again, so it is in r3c6. Going down row by row, each 8 ends up right below a 9.',stack(H,8,8)],
+  ['circles','Seven of the 7s are in circles. Can you place them the same way?','The circles in rows 1 and 2 are full, so the 7s of the other seven rows are in circles. Row 3 has only r3c9 left. Going down, each 7 ends up right below an 8.',stack(H,7,7)],
+  ['circles','What do the 9s, 8s and 7s have in common? Can you fill the rest of the circles?','Every pile counts down from 9 at the top. The 6s, 5s, 4s, 3s, 2s and 1s follow for the same reason as the 7s and 8s.',stack(H,6,1)]],
+ // Threes in the Corners
+ '7cpn3mkodg':[
+  ['thermo','One thermometer has nine cells and runs diagonally down from column 1. Where does it fit, and what does it hold?','Only the main diagonal has nine cells, from r1c1 to r9c9. Nine rising digits must be 1 to 9 in order.',Array.from({length:9},(_,i)=>`r${i+1}c${i+1}=${i+1}`).join(' ')],
+  ['thermo','The other thermometer has six cells and also starts in column 1. Which rows are low enough on digits for it to start there?','It can’t share the diagonal, and from r5c1 or lower it would leave the grid. r4c1 is at least 5, too high for six rising cells. From r3c1 it would have to be 4 to 9. Then 3 in column 2 must be in r6c2, and box 4 has nowhere to put 4. So it starts in r2c1 and holds 4 to 9.',[4,5,6,7,8,9].map((d,i)=>`r${i+2}c${i+1}=${d}`).join(' ')]]};

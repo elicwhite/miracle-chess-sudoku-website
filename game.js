@@ -139,11 +139,11 @@ function closeDetail(){openRow=null;$('detail').style.display='none';$('rows').s
 
 /* ---------- popup ---------- */
 let popClose=null,popFrom=null;
-function pop(title,body,btns,onclose){popFrom=popFrom||document.activeElement;$('ph').textContent=title;const T=$('txt');T.textContent='';if(typeof body=='string')body.split('\n\n').forEach(s=>{const e=document.createElement('p');e.textContent=s;T.append(e)});else T.append(...[].concat(body));
+function pop(title,body,btns,onclose){popFrom=popFrom||document.activeElement;$('ph').textContent=title;$('pop').classList.remove('hint');const T=$('txt');T.textContent='';if(typeof body=='string')body.split('\n\n').forEach(s=>{const e=document.createElement('p');e.textContent=s;T.append(e)});else T.append(...[].concat(body));
  $('btns').textContent='';for(const[l,f]of btns||[['Close']]){const b=document.createElement('button');b.className='pill';b.textContent=l;b.onclick=()=>{if(!f||f()!==false)unpop()};$('btns').append(b)}
  popClose=onclose||null;const q=$('pop');q.classList.remove('out');q.classList.add('on');$('shade').classList.add('on');T.scrollTop=0;fit();$('btns').firstChild?.focus({preventScroll:true})}
 function unpop(){const q=$('pop');q.classList.remove('on');q.classList.add('out');setTimeout(()=>q.classList.remove('out'),460);$('shade').classList.remove('on');const f=popClose;popClose=null;(popFrom?.isConnected?popFrom:$('board')).focus?.({preventScroll:true});popFrom=null;f&&f()}
-function fit(){const T=$('txt');let f=38;do{T.style.fontSize=f+'px';T.style.lineHeight=f*1.260+'px';f-=1}while(f>=27&&T.scrollHeight>T.clientHeight+2)}
+function fit(){const T=$('txt'),h=$('pop').classList.contains('hint');let f=h?41:38;do{T.style.fontSize=f+'px';T.style.lineHeight=f*(h?1.195:1.260)+'px';f-=1}while(f>=27&&T.scrollHeight>T.clientHeight+2)}
 const popped=()=>$('pop').classList.contains('on');
 const link=(t,u)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=t;return a};
 const para=(...x)=>{const p=document.createElement('p');p.append(...x);return p};
@@ -263,40 +263,69 @@ function win(){solved=true;sel.clear();lit=0;const s=save[P.id]||{},t=Math.max(1
   pop('Puzzle solved!',[st,para('Time: '+fmt(t)+(rec&&!first?'\nA new best time!':s.best&&!rec?'\nBest time: '+fmt(s.best):'')),para(`“${P.title}” by ${P.by}`)],[...(nx?[['Next',()=>{fadeTo(()=>start(nx))}]]:[]),['Close',()=>leave()]])},1250)}
 function leave(){store();flush();const id=P?.id;fadeTo(()=>{P=null;closeDetail();renderList();show('list');$('rows').scrollTop=rowsTop[pack]||0;document.querySelector(`[data-id="${CSS.escape(id||'')}"]`)?.scrollIntoView({block:'nearest'})})}
 
-/* ---------- hints: work from the digits on the board and the puzzle's own rules ---------- */
-const nameOf=i=>`row ${Math.floor(i/9)+1}, column ${i%9+1}`;
-function units(){const u=[];for(let k=0;k<9;k++)u.push(['row '+(k+1),Array.from({length:9},(_,i)=>k*9+i)],['column '+(k+1),Array.from({length:9},(_,i)=>i*9+k)]);(P.spec.regions||Array.from({length:9},(_,b)=>Array.from({length:9},(_,i)=>(Math.floor(b/3)*3+Math.floor(i/3))*9+b%3*3+i%3))).forEach((q,b)=>u.push([(P.spec.regions?'region ':'box ')+(b+1),q]));return u}
-function pairs(){const sp=P.spec,o=[],add=(a,b,f,w)=>o.push([a,b,f,w],[b,a,(u,v)=>f(v,u),w]);
- if(sp.nonconsec)for(let i=0;i<81;i++)near(i).forEach(j=>i<j&&add(i,j,(u,v)=>Math.abs(u-v)!=1,'the non-consecutive rule'));
- for(const t of sp.thermos||[])for(let i=1;i<t.length;i++)add(t[i-1],t[i],sp.slow?(u,v)=>u<=v:(u,v)=>u<v,'the thermometers');
- for(const t of sp.palindromes||[])for(let i=0;i<t.length>>1;i++)add(t[i],t[t.length-1-i],(u,v)=>u==v,'the palindromes');
- for(const t of sp.whispers||[])for(let i=1;i<t.length;i++)add(t[i-1],t[i],(u,v)=>Math.abs(u-v)>=5,'the green lines');
- for(const[t,a,b]of sp.dots||[])add(a,b,t=='w'?(u,v)=>Math.abs(u-v)==1:(u,v)=>u==2*v||v==2*u,'the dots');
- for(const[t,a,b]of sp.xv||[])add(a,b,(u,v)=>u+v==t,'the X and V clues');return o}
-function hintFind(){
- const wrong=[];for(let i=0;i<81;i++)if(G.d[i]&&G.d[i]!=+P.sol[i])wrong.push(i);if(wrong.length)return{text:wrong.length==1?'One of the digits you have placed is wrong.':`${wrong.length} of the digits you have placed are wrong.`,more:'It is marked on the grid.'.replace('It is',wrong.length==1?'It is':'They are'),cells:wrong};
- const C=Array(81).fill(1022);for(let i=0;i<81;i++){if(P.spec.even?.includes(i))C[i]&=340;if(P.spec.odd?.includes(i))C[i]&=682}
- for(let i=0;i<81;i++)if(val(i))C[i]=1<<val(i);
- const used=new Set(),pr=pairs(),US=units(),strike=i=>{const b=bits(C[i]);if(b.length!=1)return false;let ch=false;for(const j of sees(i,b[0]))if(j!=i&&C[j]>>b[0]&1&&!val(j)){C[j]&=~(1<<b[0]);ch=true}return ch};
- for(let i=0;i<81;i++)if(val(i))strike(i);
- for(const[a,b,f]of pr)if(val(a)&&!val(b))for(const v of bits(C[b]))if(!f(val(a),v))C[b]&=~(1<<v);
- const find=()=>{for(const[n,u]of US)for(let d=1;d<10;d++){if(u.some(i=>val(i)==d))continue;const q=u.filter(i=>!val(i)&&C[i]>>d&1);if(q.length==1)return{i:q[0],text:`Where can the ${d} go in ${n}?`,more:`Every other cell in ${n} is ruled out, so the ${d} goes in ${nameOf(q[0])}.`}}
-  for(let i=0;i<81;i++)if(!val(i)&&bits(C[i]).length==1){const d=bits(C[i])[0];return{i,text:`Look closely at ${nameOf(i)}. How many digits can still go there?`,more:`Only the ${d} fits.`}}return null};
- let h=find();if(h)return{...h,cells:[h.i]};
- for(let round=0;round<60;round++){let ch=false;
-  for(const[a,b,f,w]of pr){let m=C[a];for(const v of bits(m))if(!bits(C[b]).some(q=>f(v,q)))m&=~(1<<v);if(m!=C[a]){C[a]=m;used.add(w);ch=true}}
-  const lim=(cs,lo,hi,w,ex)=>{const mn=cs.map(i=>bits(C[i])[0]||0),mx=cs.map(i=>bits(C[i]).at(-1)||0),A=mn.reduce((a,b)=>a+b,0),Z=mx.reduce((a,b)=>a+b,0);cs.forEach((c,k)=>{for(const v of bits(C[c]))if(A-mn[k]+v>hi||Z-mx[k]+v<lo){C[c]&=~(1<<v);used.add(w);ch=true}})};
-  for(const[t,cs]of P.spec.cages||[]){lim(cs,t,t,'the cages');
-   if(cs.length<6){const ok=cs.map(()=>0),go=(k,sum,mask,ch0)=>{if(k==cs.length){if(sum==t)ch0.forEach((v,j)=>ok[j]|=1<<v);return}for(const v of bits(C[cs[k]]))if(!(mask>>v&1)&&sum+v<=t)go(k+1,sum+v,mask|1<<v,[...ch0,v])};go(0,0,0,[]);cs.forEach((c,j)=>{if((C[c]&ok[j])!=C[c]){C[c]&=ok[j];used.add('the cages');ch=true}})}}
-  for(const[ci,pa]of P.spec.arrows||[])if(ci.length==1){const b=bits(C[ci[0]]);if(b.length)lim(pa,b[0],b.at(-1),'the arrows');const A=pa.reduce((s,i)=>s+(bits(C[i])[0]||0),0);const Z=pa.reduce((s,i)=>s+(bits(C[i]).at(-1)||0),0);for(const v of b)if(v<A||v>Z){C[ci[0]]&=~(1<<v);used.add('the arrows');ch=true}}
-  for(const[t,cs]of P.spec.little||[])lim(cs,t,t,'the diagonal sums');
-  for(let i=0;i<81;i++)if(strike(i))ch=true;
-  // a digit that must sit in one of a few cells rules out every cell they all see
-  for(const[,u]of US)for(let d=1;d<10;d++){const q=u.filter(i=>C[i]>>d&1);if(q.length>1&&q.length<5){const S=q.map(i=>sees(i,d));for(let j=0;j<81;j++)if(!val(j)&&!q.includes(j)&&C[j]>>d&1&&S.every(s=>s.has(j))){C[j]&=~(1<<d);used.add('cells that see every possible home for a digit');ch=true}}else if(q.length==1&&bits(C[q[0]]).length>1){C[q[0]]=1<<d;ch=true}}
-  h=find();if(h)return{text:h.text+(used.size?` You will need ${[...used].slice(0,2).join(' and ')}.`:''),more:h.more,cells:[h.i]};if(!ch)break}
- let b=-1,n=10;for(let i=0;i<81;i++)if(!val(i)){const k=bits(C[i]).length;if(k&&k<n){n=k;b=i}}
- return{text:`This is a tough moment, with no simple step. ${nameOf(b)[0].toUpperCase()+nameOf(b).slice(1)} is a good place to look: it is down to ${bits(C[b]).join(', ')}.`,more:`It is a ${P.sol[b]}.`,cells:[b]}}
-function hint(){const h=hintFind();pop('Hint',h.text,[['Show me',()=>{hintCells=h.cells;paint();pop('Hint',h.text+'\n\n'+h.more,[['Close']]);return false}],['Close']])}
+/* ---------- hints ----------
+   Laid out like the original's: numbered steps through the whole solve, each starting with a question. They were worked out in
+   advance (tools/make_hints.js) and load ten puzzles at a time. A hint is [technique, question, reasoning, cells, digits placed, notes removed]. */
+const TERMS={
+ fullhouse:['Full house','A row, column or box with one empty cell left. The missing digit goes there.'],
+ hidden:['Hidden single','A digit with only one place left in a row, column or box. The cell’s other notes can hide it. To spot one, pick a box and a digit, then rule out every cell that can’t hold it.'],
+ naked:['Naked single','A cell with only one digit left. Look for cells that see many different digits: the ones in their row, column and box, plus any chess or clue rule.'],
+ locked:['Locked candidates','When every place for a digit in one box is in the same row or column, the digit is locked there. It can’t go anywhere else in that row or column. It works the other way round too, from a row or column into a box. Two such cells are often called a pointing pair.'],
+ common:['Common peer','Two cells are peers if a digit in one rules it out in the other: same row, column or box, or a chess move apart. A cell that is a peer of every place a digit can go can’t hold that digit. Rules like non-consecutive do the same to the digits either side of it.'],
+ force:['Cell forcing','When a cell is down to two or three digits, try each one. If they all rule out the same digit in another cell, that digit goes, even though you don’t know yet which one is right.'],
+ naked2:['Naked pair','Two cells that see each other and hold the same two digits. Those digits must go in those cells, so every other cell that sees both loses them.'],
+ naked3:['Naked triple','Three cells that see each other and share only three digits between them. No cell needs all three. Every other cell that sees them loses those digits.'],
+ naked4:['Naked quad','Four cells that see each other and share only four digits between them. Every other cell that sees them loses those digits.'],
+ hidden2:['Hidden pair','Two digits that fit in only the same two cells of a row, column or box. Those cells can’t hold anything else. To spot one, look for two digits that appear in few notes, in the same places.'],
+ hidden3:['Hidden triple','Three digits that fit in only the same three cells of a row, column or box. Those cells can’t hold anything else.'],
+ twobox:['Multiple lines','When a digit is locked into the same two lines in two boxes, those boxes use up both lines. Everywhere else on those lines loses the digit. It is also called a double pointing pair.'],
+ xwing:['X-wing','When a digit has only two places in each of two rows, and they share the same two columns, the four cells make the corners of an X. The digit is in one diagonal or the other, so both columns lose it everywhere else. It also works with rows and columns swapped.'],
+ swordfish:['Swordfish','An X-wing with three rows and three columns. When a digit in three rows fits in only the same three columns, those columns lose it everywhere else.'],
+ ywing:['Y-wing','A middle cell with two digits sees two other cells with two digits each. Each of those shares one digit with the middle, and they share a third digit with each other. Whatever the middle is, one of the two is that third digit. It is also called an XY-wing.'],
+ xyz:['XYZ-wing','A Y-wing where the middle cell holds all three digits. One of the three cells must be the digit they share, so any cell that sees all three loses it.'],
+ wwing:['W-wing','Two cells hold the same two digits, and a row, column or box where one of those digits has only two places links them. They can’t both be the linking digit, so at least one of them is the other digit.'],
+ skyscraper:['Skyscraper','Take one digit with two places in each of two rows. If two of those places share a column, the digit must be at one of the other two ends. Any cell that sees both ends loses it. It also works with rows and columns swapped.'],
+ kite:['Two-string kite','Take one digit with two places in a row and two in a column. If one end of each sees the other, the digit must be at one of the far ends. Any cell that sees both far ends loses it.'],
+ turbot:['Turbot fish','Take one digit with two places in each of two areas. If one place in the first sees one in the second, the digit must be at one of the other two ends. Any cell that sees both ends loses it.'],
+ xchain:['X-chain','A chain through one digit, using rows, columns and boxes where it has only two places. If one end is wrong, the other must be right, so any cell that sees both ends loses the digit.'],
+ xychain:['XY-chain','A chain of cells with two digits each. If the first cell isn’t the end digit, each cell forces the next until the last one is. Any cell that sees both ends loses that digit.'],
+ aic:['Alternating chain','A chain of “if this isn’t true, that must be”, through cells with two digits and digits with two places. One of its two ends has to be true, so whatever clashes with both can go.'],
+ trial:['What if','Suppose a digit is right and follow what it forces. If something breaks, such as a row with no place for a digit, it was wrong. This is proof by contradiction, and long versions are often called bifurcation. Try it on cells with few options that affect a lot of others.'],
+ thermo:['Thermometer limits','Digits rise from the bulb, so each cell needs room for the ones before and after it. On a thermometer of five cells the bulb is at most 5 and the tip is at least 5.'],
+ dot:['Kropki dots','A white dot joins consecutive digits. A black dot joins a digit and its double, so 5, 7 and 9 can never touch one.'],
+ xv:['X and V','An X joins two digits that add up to 10, so neither can be 5. A V joins two that add up to 5, so they are 1 and 4 or 2 and 3.'],
+ green:['German whispers','Neighbours on a green line differ by at least 5. So low digits (1 to 4) and high digits (6 to 9) take turns, and 5 never fits. A 4 only goes next to 9, and a 6 only next to 1.'],
+ pal:['Palindrome','The line reads the same in both directions, so cells the same distance from its middle match. Whatever one of them can’t be, the other can’t be either.'],
+ renban:['Renban line','The line holds a run of consecutive digits in any order, with no repeats. Digits that are too far from the others on the line can go.'],
+ cage:['Killer combinations','A cage has only a few sets of digits that make its total. Work out the sets, then drop digits that are in none of them. The shortest lists come from very high and very low totals.'],
+ arrow:['Arrow sums','The digits along the arrow add up to the circle. So the circle is at least the smallest the arrow can add up to, and no digit on the arrow can push the total over 9.'],
+ little:['Little killer','A clue outside the grid gives the total along a diagonal. Digits can repeat there if no other rule stops them. Compare the total with the smallest and largest the cells can make.'],
+ r45:['The 45 rule','Every row, column and box adds up to 45. If cages cover nearly all of one, subtract their totals to find the cells left over or sticking out.'],
+ circles:['Counting circles','Each digit in a circle appears in exactly that many circles. So the number of circles is the sum of the different digits used in them. Compare it with 45, the sum of 1 to 9.'],
+ magic:['Magic square','In a three by three magic square of 1 to 9, every row, column and main diagonal adds up to 15. The middle is always 5 and the corners are always even.'],
+ sandwich:['Sandwich sums','The clue is the total of the digits between the 1 and the 9 in that row or column. Zero means they are next to each other, and 35 means they are at the two ends.'],
+ special:['This puzzle’s own rule','This step uses a rule that only a few puzzles have. Use ? to read it again.']};
+let hintAt={},hintFiles={};
+const hintsFor=async p=>{const k=Math.floor(all.indexOf(p)/10);hintFiles[k]=hintFiles[k]||fetch(`hints/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete hintFiles[k];throw e});return(await hintFiles[k])[p.id]};
+// mistakes come first: reasoning on from a wrong digit only makes things worse
+function mistake(){const wrong=[],lost=[];let full=true;for(let i=0;i<81;i++){if(G.d[i]&&G.d[i]!=+P.sol[i])wrong.push(i);if(!val(i)){const m=G.c[i]|G.m[i];if(!m)full=false;else if(!(m>>P.sol[i]&1))lost.push(i)}}
+ if(wrong.length)return{text:wrong.length==1?'One of the digits you have placed is wrong.':`${wrong.length} of the digits you have placed are wrong.`,more:wrong.length==1?'It is marked on the grid.':'They are marked on the grid.',cells:wrong};
+ if(full&&lost.length)return{text:lost.length==1?'One cell no longer has the right digit in its notes.':`${lost.length} cells no longer have the right digit in their notes.`,more:(lost.length==1?'It is':'They are')+' marked on the grid. Work out what else could go there.',cells:lost}}
+// open at the first step the grid doesn't show yet, or the last one read if it leads to the same digit
+function hintStart(H){let p=H.findIndex(h=>h[4].some(n=>!val(Math.floor(n/9))));if(p<0)return H.length-1;let a=p;while(a&&!H[a-1][4].length)a--;
+ const gone=n=>{const i=Math.floor(n/9),m=G.c[i]|G.m[i];return val(i)||m&&!(m>>n%9+1&1)};let k=a;while(k<p&&H[k][5].length&&H[k][5].every(gone))k++;const l=hintAt[P.id];return l>=k&&l<=p?l:k}
+async function hint(){const bad=mistake();if(bad)return pop('Hint',bad.text,[['Show me',()=>{hintCells=bad.cells;paint();pop('Hint',bad.text+'\n\n'+bad.more,[['Close']]);return false}],['Close']]);
+ const p=P;let H;try{H=await hintsFor(p)}catch{return pop('Hint','The hints did not load. Check your connection and try again.',[['Try again',()=>{hint();return false}],['Close']])}
+ if(P==p&&popped()&&!solved)showHint(H,hintStart(H))}
+function showHint(H,k,why=false,term=false,from='Next'){const[t,q,a,cells]=H[k],T=TERMS[t];hintAt[P.id]=k;
+ // mark the cells the visible text talks about, so they are easy to find once the hint is closed
+ const named=s=>[...s.matchAll(/r(\d)c(\d)/g)].map(m=>(m[1]-1)*9+(m[2]-1));hintCells=[...new Set([...named(q),...(why?cells:[])])];paint();
+ const tap=(txt,cls,open,f)=>{const b=document.createElement('button');b.className=cls;b.textContent=txt;b.setAttribute('aria-expanded',open);b.onclick=f;return b},B=[];
+ if(T){B.push(para(tap(T[0],'term',term,()=>showHint(H,k,why,!term,'term'))));if(term){const d=para(T[1]);d.className='def';B.push(d)}}
+ B.push(para(q));if(a)B.push(why?para('('+a+')'):para(tap('Show the reasoning','why',false,()=>showHint(H,k,true,term,'why'))));const key=P.id+'#'+k,told=ls.get('rc');if(/r\dc\d/.test(q+(why?a:''))&&(!told||told==key)){ls.put('rc',key);const n=para('r4c6 means row 4, column 6.');n.className='def';B.push(n)}
+ pop('Hint #'+(k+1),B,[['Previous',()=>{k?showHint(H,k-1,false,false,'Previous'):rulesPop(false);return false}],['Next',()=>{showHint(H,k+1,false,false,'Next');return false}],['Close']]);
+ $('pop').classList.add('hint');const N=[...$('btns').children];N[1].disabled=k==H.length-1;fit();
+ (from=='term'?$('txt').querySelector('.term'):from=='why'?N[1].disabled?N[2]:N[1]:from=='Previous'?N[0]:N[1].disabled?N[2]:N[1])?.focus({preventScroll:true})}
 
 /* ---------- buttons and keys ---------- */
 {const T=[['trash',22,1,I.trash,'Clear the grid'],['multi',124,1,'','Select several cells'],['erase',226,1,I.eraser,'Eraser'],['x',328,1,I.cross,'Mark a cell with an X'],['pen',430,1,'','Highlighter'],['big',22,2,I.big,'Digits'],['corner',124,2,I.corner,'Corner notes'],['centre',226,2,I.centre,'Centre notes']];

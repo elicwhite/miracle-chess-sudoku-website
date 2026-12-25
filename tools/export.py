@@ -14,6 +14,7 @@ for v,t in(('king','King'),('queen','Queen')):
     if os.path.exists(p):
         o=json.load(open(p))[0]; o['key']=o['pad']+'-'+v; o['title']+=f' ({t})'; extra.append(o)
 if 'Rn6FtF2n9j' in res: res['Rn6FtF2n9j']['title']+=' (Knight)'
+# setter's solutions that solve.py could not settle; check_openings.py has since proved the first one unique
 KNOWN_OK={'NbqQ2HhP4P','6QfQ4hB79q','Pbh6rNGPdg','2QrQPp6qPp'}|set(json.load(open(S+'data/known_ok.json')) if os.path.exists(S+'data/known_ok.json') else [])
 KIND={'hfpFTGNLrr':'Dutch Miracle Sudoku','dHq6Q9nhhd':'Miracle Triomino Sudoku','2ftJ4jLbDG':'Miracle Indexing Sudoku','4RQ9rbpmjT':'Miracle Magic Square Sudoku','BLJqNdB389':'Miracle Junior Sudoku','NbqQ2HhP4P':'Miracle Circles Sudoku','6QfQ4hB79q':'Anti Ratio Miracle Sudoku','Pbh6rNGPdg':'Friendly Indexing Miracle Sudoku','6B6T8TLbFH':'Disjoint Knight Sudoku','MFRjh3MF9t':'Kings and Queens Sudoku','bqmqD4gF9q':'Knight Sums King Sudoku','PTD4mDNqnJ':'King Sums Sudoku','Fb3fH2MB6n':'Difference Knight Sudoku','F4nDB4d9h7':'No Five or Ten King Knight Sudoku','DGHdjmJQnH':'Prime Magic King Sudoku','Qd8gJRm7Fh':'Full Rank King Sudoku','2QrQPp6qPp':'Yin Yang Knight Sudoku',
  'jMnJTDq86t':'Magic Square Knight Sudoku','HhPLM3MnRH':'Magic Square Thermo Knight Sudoku','HGN6gMR3pM':'Magic Square Thermo King Sudoku','NRTGGTJhn8':'Magic Square Knight Sudoku'}
@@ -105,7 +106,7 @@ for o in list(res.values())+extra:
     elif nc and s.get('king') and s.get('knight'): kind=' '.join(ex+['Miracle Sudoku'])
     else: kind=' '.join((['Non-Consecutive'] if nc else[])+ex+[{'king':'King','knight':'Knight','queen':'Queen'}[c] for c in chess]+['Sudoku'])
     g=81-giv.count('.'); st=STAR.get(o['diff'],4); st+=1 if g==0 and st<8 else 0; st-=1 if g>=14 else 0
-    out.append(dict(id=o.get('key',o['pad']).replace('/','__'),pack=pack,title=o['title'].strip(),by=(o['setter'] or 'Unknown').replace('Michell Lee','Mitchell Lee'),date=o['date'],kind=kind,stars=max(1,st),given=giv,sol=sol,rules=rules_for(o),spec=spec_for(o,s,G),draw=draw,ctc=o['id'],pad=o['pad'],proof='unique' if o['status']=='unique' else 'setter'))
+    out.append(dict(id=o.get('key',o['pad']).replace('/','__'),pack=pack,title=o['title'].strip(),by=(o['setter'] or 'Unknown').replace('Michell Lee','Mitchell Lee'),date=o['date'],kind=kind,stars=max(1,st),given=giv,sol=sol,rules=rules_for(o),spec=spec_for(o,s,G),draw=draw,ctc=o['id'],pad=o['pad'],proof='unique' if o['status']=='unique' or o['pad']=='NbqQ2HhP4P' else 'setter'))
     if o['pad'] in MAIN: out[-1]['main']=[MAIN[o['pad']]]
 out.sort(key=lambda p:(p['pack']!='miracle',p['date'],p['id']))
 c={}

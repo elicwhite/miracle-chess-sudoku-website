@@ -27,11 +27,11 @@ jobs:
       - name: Check the files load
         run: |
           node --check game.js
-          python3 -m json.tool puzzles.json > /dev/null
+          for f in puzzles.json hints/*.json; do python3 -m json.tool "$f" > /dev/null; done
       - name: Collect the site
         run: |
           mkdir _site
-          cp index.html game.js puzzles.json _site/
+          cp -r index.html game.js puzzles.json hints _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

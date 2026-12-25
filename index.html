@@ -73,6 +73,17 @@ svg{display:block}
 #txt a{color:#8fd3e2}
 #btns{display:flex;gap:16px;justify-content:center;padding-top:24px;flex-wrap:wrap}
 .pill{min-width:236px;height:84px;padding:0 26px;border-radius:26px;background:var(--teal);font-size:42px}
+.pill:disabled{color:rgba(225,225,225,.3);cursor:default}
+/* hints, measured from the original */
+#pop.hint{left:18px;width:552px;top:50%!important;bottom:auto;translate:0 -50%;padding:21px 22px}
+#pop.hint h2{margin-bottom:0;font-size:41px;line-height:49px;letter-spacing:1.500px}
+#pop.hint #txt p{margin-bottom:0}
+#pop.hint #btns{gap:12px;padding-top:21px}
+#pop.hint .pill{width:248px;min-width:0;height:84px;padding:0;font-size:49px;border-radius:28px}
+#pop.hint .pill:last-child{width:340px}
+.term,.why{color:#8fd3e2;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-align:left}
+.term{text-decoration-style:dotted}
+#pop.hint .def{font-size:.78em;line-height:1.300;color:#b9d3da;margin:2px 0 12px!important}
 .set{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:74px;text-align:left;font-size:32px;gap:18px;border-bottom:2px solid #555}
 .set span:last-child{flex:none;width:84px;height:46px;border-radius:23px;background:#2b2b2b;position:relative;transition:background .15s}
 .set span:last-child::after{content:"";position:absolute;left:5px;top:5px;width:36px;height:36px;border-radius:50%;background:#8a8a8a;transition:transform .15s}
