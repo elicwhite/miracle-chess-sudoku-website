@@ -182,7 +182,9 @@ function step(a,b){if(!a.length||solved)return;b.push(packS(G));G=unpack(a.pop()
 function clashes(){const bad=new Set();if(!set.errors)return bad;for(let i=0;i<81;i++){const v=val(i);if(!v)continue;for(const j of sees(i,v))if(val(j)==v){bad.add(i);bad.add(j)}
   if(P.spec.nonconsec)for(const j of near(i))if(val(j)&&Math.abs(val(j)-v)==1){bad.add(i);bad.add(j)}
   if(P.spec.even?.includes(i)&&v%2||P.spec.odd?.includes(i)&&!(v%2))bad.add(i)}return bad}
-function paint(){const E=$('board'),one=sel.size==1?[...sel][0]:-1,v=one>=0?val(one):0,look=one>=0?v:sel.size?0:lit,seen=set.seen&&one>=0?sees(one,v):new Set(),bad=clashes();
+// with several cells selected, only what every one of them sees is highlighted
+const seenBy=l=>l.map(i=>sees(i,val(i))).reduce((a,b)=>new Set([...a].filter(i=>b.has(i))));
+function paint(){const E=$('board'),one=sel.size==1?[...sel][0]:-1,v=one>=0?val(one):0,look=one>=0?v:sel.size?0:lit,seen=set.seen&&sel.size?seenBy([...sel]):new Set(),bad=clashes();
  for(let i=0;i<81;i++){paintCell(E,i,+P.given[i]||0,G.d[i],G.c[i],G.m[i],G.x[i],bad.has(i)&&!(+P.given[i]));
   const w=val(i),hit=look&&(one<0||set.match)&&(w?w==look:(G.c[i]|G.m[i])>>look&1),f=sel.has(i)?'#25647a':hit?'#257b79':seen.has(i)?'#2f4d61':'',c=G.k[i];
   const q=E._f[i];if(f)q.setAttribute('fill',f);q.setAttribute('opacity',f?(c?.62:1):0);E._k[i].setAttribute('fill',c?COL[c]:'none');E._k[i].setAttribute('opacity',.62)}

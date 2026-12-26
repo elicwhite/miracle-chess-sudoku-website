@@ -38,7 +38,7 @@ Progress is saved in the browser. When the page runs as a Claude artifact, it is
 
 ## What is copied from the app and what is not
 
-Two recordings show the puzzle list, rules popup, board, tools, notes, drag selection, highlighting and hint popup, and those follow them closely. They do not show the home and settings screens, sort options, solved popup or most keyboard shortcuts, so those are original designs. All levels are unlocked from the start, and the hammer icon on the app's Puzzle #81 is left out because its meaning is unknown.
+Three recordings show the puzzle list, rules popup, board, tools, notes, drag selection, highlighting and hint popup, and those follow them closely. They do not show the home and settings screens, sort options, solved popup or most keyboard shortcuts, so those are original designs. All levels are unlocked from the start, and the hammer icon on the app's Puzzle #81 is left out because its meaning is unknown.
 
 Added on top of the app:
 
@@ -70,7 +70,8 @@ The tests need Node and Playwright with Chromium. They start their own server.
 | `node tools/func.js` | Every tool, undo, saving, hints and solving a puzzle |
 | `node tools/clear.js` | The notes button, digits clearing notes, notes in several cells, and finished digits turning grey |
 | `node tools/notes.js` | Filled notes on every puzzle, at several stages, always keep the right digit |
-| `node tools/play.js` | The moves from the screen recording |
+| `node tools/play.js` | The moves from the first screen recording |
+| `node tools/select.js` | Which cells light up when several are selected, compared with the third recording |
 | `node tools/cloud.js` | Saves carrying over to a second device, using a stand-in for artifact storage |
 | `node tools/hints.js popup` | The hint popup |
 | `node tools/hints.js 0 1` | Following the hints to the end of every puzzle (split it with `0 4`, `1 4` and so on) |

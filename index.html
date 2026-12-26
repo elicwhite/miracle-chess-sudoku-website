@@ -8,7 +8,8 @@
 :root{color-scheme:dark;--navy:#1f3542;--teal:#25647a;--line:#135266;--aqua:#2f8796;--bg:#242424;--tile:#424242;--pale:#e1e1e1;--black:#121212}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--pale);font-family:Arimo,"Liberation Sans",Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%}
-body{position:relative;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* clip, unlike hidden, also stops the browser from scrolling the page sideways to reach something it wants to show */
+body{position:relative;overflow:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid #8fd3e2;outline-offset:3px}
 svg{display:block}
