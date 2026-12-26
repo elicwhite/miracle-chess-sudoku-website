@@ -147,7 +147,7 @@ function fit(){const T=$('txt'),h=$('pop').classList.contains('hint');let f=h?41
 const popped=()=>$('pop').classList.contains('on');
 const link=(t,u)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=t;return a};
 const para=(...x)=>{const p=document.createElement('p');p.append(...x);return p};
-function rulesPop(first){const b=[para(P.rules)];b.push(para(`“${P.title}” by ${P.by}. `,link('CTC page',`https://crackingthecryptic.com/sudoku?id=${P.ctc}`),' · ',link('SudokuPad',`https://sudokupad.app/${P.pad}`)));if(first)b.push(para('Good luck!'));
+function rulesPop(first){if(!first&&viewOf(P))keepView({rules:true});const b=[para(P.rules)];b.push(para(`“${P.title}” by ${P.by}. `,link('CTC page',`https://crackingthecryptic.com/sudoku?id=${P.ctc}`),' · ',link('SudokuPad',`https://sudokupad.app/${P.pad}`)));if(first)b.push(para('Good luck!'));
  pop((first?'Welcome to ':'')+P.kind,b,first?[['Close']]:[['Hint',()=>{hint();return false}],['Close']])}
 const SET=[['seen','Highlight seen cells'],['match','Highlight matching digits'],['errors','Show clashing digits'],['dual','Corner and centre notes in one cell'],['large','Large notes'],['clock','Show timer']];
 function settings(){const mk=()=>SET.map(([k,l])=>{const b=document.createElement('button');b.className='set';b.setAttribute('role','switch');b.setAttribute('aria-checked',set[k]);b.innerHTML=`<span>${l}</span><span></span>`;b.onclick=()=>{set[k]=!set[k];b.setAttribute('aria-checked',set[k]);keep()};return b});const keep=()=>{ls.put('set',set);dirty.add('settings');flush();if(P)paint()};
@@ -170,7 +170,7 @@ function buildPeers(sp){const R=Array.from({length:81},()=>new Set()),reg=sp.reg
 const queen=i=>{const o=[],[r,c]=RC(i);for(let k=1;k<9;k++)for(const[a,b]of[[k,k],[k,-k],[-k,k],[-k,-k]])if(r+a>=0&&r+a<9&&c+b>=0&&c+b<9)o.push((r+a)*9+c+b);return o};
 const near=i=>{const[r,c]=RC(i),o=[];if(r)o.push(i-9);if(r<8)o.push(i+9);if(c)o.push(i-1);if(c<8)o.push(i+1);return o};
 const sees=(i,v)=>P.spec.queen&&P.spec.queen.includes(v)?new Set([...peers[i],...queen(i)]):v==9&&nine?nine[i]:peers[i];
-function start(p,quiet){P=p;peers=buildPeers(p.spec);nine=p.spec.nines?buildPeers({...p.spec,knight:1,king:1}):null;house=buildPeers({regions:p.spec.regions});const s=save[p.id];const go=s?.g&&!s.fin;G=go?unpack(s.g):blank();el=go?s.el||0:0;sel=new Set();cur=-1;tool=prev='big';lit=0;past=[];next=[];solved=false;hintCells=[];warned=false;
+function start(p,quiet){P=p;peers=buildPeers(p.spec);nine=p.spec.nines?buildPeers({...p.spec,knight:1,king:1}):null;house=buildPeers({regions:p.spec.regions});const s=save[p.id];const go=s?.g&&!s.fin;if(!quiet){if(!go)dropView(p);else if(viewOf(p))hintsFor(p).catch(()=>{})}G=go?unpack(s.g):blank();el=go?s.el||0:0;sel=new Set();cur=-1;tool=prev='big';lit=0;past=[];next=[];solved=false;hintCells=[];warned=false;
  const sp=p.spec,ic=[];for(const k of['nonconsec','knight','king','queen','cages','thermos','arrows','sandwich'])if(sp[k]||sp.nines&&(k=='knight'||k=='king'))ic.push(I[k]);const std=['nines','nonconsec','knight','king','queen','cages','thermos','arrows','sandwich','slow'];if(Object.keys(sp).some(k=>!std.includes(k))||!ic.length)ic.push(I.other);$('icons').innerHTML=ic.join('');
  draw($('board'),p,true);show('game');layout();paint();clock();if(!quiet)setTimeout(()=>rulesPop(true),420)}
 function clock(){$('time').textContent=set.clock?fmt(el):''}
@@ -237,7 +237,7 @@ function allowed(i){const sp=P.spec,[r,c]=RC(i),main=P.main||[];let m=0;
 function fillNotes(){if(!P||solved)return;change(()=>{for(let i=0;i<81;i++){if(val(i))continue;const m=allowed(i);if(G.c[i]|G.m[i]){G.c[i]&=m;G.m[i]&=m}else G.c[i]=m}})}
 function wipe(cs){for(const i of cs)if(!+P.given[i]){if(G.d[i])G.d[i]=0;else{G.c[i]=G.m[i]=0;G.x[i]=0}}}
 function pick(t){if(solved)return;if(t=='pen'&&tool=='pen')pen=pen%3+1;else if(t=='multi'&&tool=='multi')tool=prev;else{if(t=='multi'&&['big','corner','centre'].includes(tool))prev=tool;if(['big','corner','centre'].includes(t))prev=t;tool=t}paint()}
-function trash(){if(solved)return;pop('Start again?','Everything you have entered will be cleared. The clock keeps running, and undo brings it back.',[['Clear',()=>{change(()=>{G=blank()});sel.clear();lit=0;paint()}],['Cancel']])}
+function trash(){if(solved)return;pop('Start again?','Everything you have entered will be cleared. The clock keeps running, and undo brings it back.',[['Clear',()=>{change(()=>{G=blank()});dropView(P);sel.clear();lit=0;paint()}],['Cancel']])}
 
 /* pointer: select, drag, and tool strokes */
 let drag=null;const B=$('board');
@@ -309,19 +309,29 @@ const TERMS={
  magic:['Magic square','In a three by three magic square of 1 to 9, every row, column and main diagonal adds up to 15. The middle is always 5 and the corners are always even.'],
  sandwich:['Sandwich sums','The clue is the total of the digits between the 1 and the 9 in that row or column. Zero means they are next to each other, and 35 means they are at the two ends.'],
  special:['This puzzle’s own rule','This step uses a rule that only a few puzzles have. Use ? to read it again.']};
-let hintAt={},hintFiles={};
+let hintFiles={},hintView={};
+// what the hint popup last showed for a puzzle, so ? can go back to it. The latest one outlives a reload
+const viewOf=p=>{if(!hintView[p.id]){const v=ls.get('view');if(v?.id==p.id)hintView[p.id]=v}return hintView[p.id]};
+const keepView=o=>ls.put('view',hintView[P.id]={...viewOf(P),id:P.id,...o}),dropView=p=>{if(viewOf(p)){delete hintView[p.id];ls.put('view',null)}};
 const hintsFor=async p=>{const k=Math.floor(all.indexOf(p)/10);hintFiles[k]=hintFiles[k]||fetch(`hints/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete hintFiles[k];throw e});return(await hintFiles[k])[p.id]};
 // mistakes come first: reasoning on from a wrong digit only makes things worse
 function mistake(){const wrong=[],lost=[];let full=true;for(let i=0;i<81;i++){if(G.d[i]&&G.d[i]!=+P.sol[i])wrong.push(i);if(!val(i)){const m=G.c[i]|G.m[i];if(!m)full=false;else if(!(m>>P.sol[i]&1))lost.push(i)}}
  if(wrong.length)return{text:wrong.length==1?'One of the digits you have placed is wrong.':`${wrong.length} of the digits you have placed are wrong.`,more:wrong.length==1?'It is marked on the grid.':'They are marked on the grid.',cells:wrong};
  if(full&&lost.length)return{text:lost.length==1?'One cell no longer has the right digit in its notes.':`${lost.length} cells no longer have the right digit in their notes.`,more:(lost.length==1?'It is':'They are')+' marked on the grid. Work out what else could go there.',cells:lost}}
-// open at the first step the grid doesn't show yet, or the last one read if it leads to the same digit
-function hintStart(H){let p=H.findIndex(h=>h[4].some(n=>!val(Math.floor(n/9))));if(p<0)return H.length-1;let a=p;while(a&&!H[a-1][4].length)a--;
- const gone=n=>{const i=Math.floor(n/9),m=G.c[i]|G.m[i];return val(i)||m&&!(m>>n%9+1&1)};let k=a;while(k<p&&H[k][5].length&&H[k][5].every(gone))k++;const l=hintAt[P.id];return l>=k&&l<=p?l:k}
-async function hint(){const bad=mistake();if(bad)return pop('Hint',bad.text,[['Show me',()=>{hintCells=bad.cells;paint();pop('Hint',bad.text+'\n\n'+bad.more,[['Close']]);return false}],['Close']]);
- const p=P;let H;try{H=await hintsFor(p)}catch{return pop('Hint','The hints did not load. Check your connection and try again.',[['Try again',()=>{hint();return false}],['Close']])}
- if(P==p&&popped()&&!solved)showHint(H,hintStart(H))}
-function showHint(H,k,why=false,term=false,from='Next'){const[t,q,a,cells]=H[k],T=TERMS[t];hintAt[P.id]=k;
+// a hint is done when its digits are in, or its digits are out of the notes. One that only asks for a thought never is
+const hintDone=h=>h[4].length?h[4].every(n=>val(Math.floor(n/9))):h[5].length>0&&h[5].every(n=>{const i=Math.floor(n/9),m=G.c[i]|G.m[i];return val(i)||m&&!(m>>n%9+1&1)});
+// the first step the grid doesn't show yet, and the digit it leads to
+function hintNext(H){let to=H.findIndex(h=>h[4].length&&!hintDone(h));if(to<0)return[H.length-1,H.length-1];let k=to;while(k&&!H[k-1][4].length)k--;while(k<to&&hintDone(H[k]))k++;return[k,to]}
+// go back to the last hint seen, unless the grid has moved on since then
+function hintStart(H){const v=viewOf(P)||{},[k,to]=hintNext(H);if(!H[v.k])return{k};if(v.next==k&&(v.was||!hintDone(H[v.k])))return v;
+ let n=v.k>=k&&v.k<=to?v.k:k;while(n<to&&hintDone(H[n]))n++;return n==v.k?v:{k:n}}
+const seeHint=(H,k,why,term)=>keepView({k,why,term,next:hintNext(H)[0],was:hintDone(H[k]),rules:false,bad:''});
+async function hint(direct){const bad=mistake();if(bad){const id=bad.cells.join(),tell=()=>{hintCells=bad.cells;paint();keepView({bad:id});pop('Hint',bad.text+'\n\n'+bad.more,[['Close']])};
+  if(viewOf(P)?.bad==id){keepView({rules:false});return tell()}keepView({rules:false});return pop('Hint',bad.text,[['Show me',()=>{tell();return false}],['Close']])}
+ const p=P;let H;try{H=await hintsFor(p)}catch{return P==p&&pop('Hint','The hints did not load. Check your connection and try again.',[['Try again',()=>{hint();return false}],['Close']])}
+ if(P==p&&scene=='game'&&popped()!=!!direct&&!solved){const v=hintStart(H);showHint(H,v.k,v.why,v.term)}}
+const help=()=>{const v=viewOf(P);v&&!v.rules&&!solved?hint(true):rulesPop(false)};
+function showHint(H,k,why=false,term=false,from='Next'){const[t,q,a,cells]=H[k],T=TERMS[t];seeHint(H,k,why,term);
  // mark the cells the visible text talks about, so they are easy to find once the hint is closed
  const named=s=>[...s.matchAll(/r(\d)c(\d)/g)].map(m=>(m[1]-1)*9+(m[2]-1));hintCells=[...new Set([...named(q),...(why?cells:[])])];paint();
  const tap=(txt,cls,open,f)=>{const b=document.createElement('button');b.className=cls;b.textContent=txt;b.setAttribute('aria-expanded',open);b.onclick=f;return b},B=[];
@@ -335,7 +345,7 @@ function showHint(H,k,why=false,term=false,from='Next'){const[t,q,a,cells]=H[k],
 {const T=[['trash',22,1,I.trash,'Clear the grid'],['multi',124,1,'','Select several cells'],['erase',226,1,I.eraser,'Eraser'],['x',328,1,I.cross,'Mark a cell with an X'],['pen',430,1,'','Highlighter'],['big',22,2,I.big,'Digits'],['corner',124,2,I.corner,'Corner notes'],['centre',226,2,I.centre,'Centre notes']];
  $('tools').innerHTML=T.map(([k,x,r,ic,l])=>`<button class="tool" id="t-${k}" ${k=='trash'?'':`data-t="${k}"`} data-r="${r}" style="left:${x}px" aria-label="${l}" title="${l}">${ic}</button>`).join('')+[1,2,3].map(c=>`<button class="cdot" data-c="${c}" data-r="1" data-o="${(c-1)*30.500}" style="--c:${COL[c]}" aria-label="${['Green','Orange','Pink'][c-1]} highlighter"></button>`).join('')+`<button class="undo" id="b-undo" data-r="2" data-o="7" style="left:347px" aria-label="Undo">${I.undo}</button><button class="undo" id="b-redo" data-r="2" data-o="7" style="left:433px" aria-label="Redo">${I.redo}</button>`+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="dig" data-d="${n}" data-r="3" style="left:${18.500+(n-1)*62.250}px">${n}</button>`).join('');}
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;if(b.id=='t-trash')trash();else if(b.dataset.t)pick(b.dataset.t);else if(b.dataset.d)digit(+b.dataset.d);else if(b.dataset.c){pen=+b.dataset.c;tool='pen';paint()}else if(b.id=='b-undo')step(past,next);else if(b.id=='b-redo')step(next,past)});
-$('g-set').innerHTML=I.gear;$('g-fill').innerHTML=I.fill;$('g-fill').onclick=fillNotes;$('g-set').onclick=$('b-set0').onclick=settings;$('g-help').onclick=()=>rulesPop(false);$('icons').onclick=()=>rulesPop(false);$('g-back').onclick=()=>leave();$('l-back').onclick=()=>openRow?(closeDetail(),$('rows').scrollTop=rowsTop[pack]||0):(renderHome(),show('home'));
+$('g-set').innerHTML=I.gear;$('g-fill').innerHTML=I.fill;$('g-fill').onclick=fillNotes;$('g-set').onclick=$('b-set0').onclick=settings;$('g-help').onclick=help;$('prules').onclick=()=>rulesPop(false);$('icons').onclick=()=>rulesPop(false);$('g-back').onclick=()=>leave();$('l-back').onclick=()=>openRow?(closeDetail(),$('rows').scrollTop=rowsTop[pack]||0):(renderHome(),show('home'));
 $('b-about').onclick=about;for(const k of['miracle','chess'])$('pk-'+k).onclick=()=>all.length&&openList(k);
 $('rows').onclick=e=>{const b=e.target.closest('.row');if(b)openDetail(all.find(p=>p.id==b.dataset.id))};$('b-cancel').onclick=()=>{closeDetail();$('rows').scrollTop=rowsTop[pack]||0;hot()};$('b-play').onclick=()=>{const p=openRow;fadeTo(()=>start(p))};
 $('b-sort').onclick=()=>{sortBy=(sortBy+1)%SORT.length;ls.put('sort',sortBy);closeDetail();renderList();$('rows').scrollTop=0};

@@ -53,7 +53,8 @@ As in the original, hints are numbered steps through the whole solve, with Previ
 
 - The answer stays hidden until **Show the reasoning** is tapped.
 - Each hint names its technique. Tapping the name explains it and how to spot it.
-- Hints open at the first step that the grid does not show yet. Wrong digits are pointed out first, and so are cells whose notes have lost the right digit when every empty cell has notes.
+- **?** goes back to the screen that was open last, with its reasoning still showing. Once the grid has moved on, it opens the first step that the grid does not show yet. The **Rules** link in the corner leads to the rules.
+- Mistakes come before hints: wrong digits, and cells whose notes have lost the right digit when every empty cell has notes.
 
 Almost all hints were made by a solver, not written by hand. `tools/logic.js` looks for the simplest technique that works, from hidden singles to chains, and keeps only the steps that lead to the next digit. The hardest puzzles also need "what if" steps, which try a digit until something breaks. A few steps have no explanation, and their hint says so. `tools/words.js` writes the text. Two puzzles have rules the solver does not know, so their openings are written by hand in `tools/openings.js`: Miracle Once Again and Threes in the Corners.
 

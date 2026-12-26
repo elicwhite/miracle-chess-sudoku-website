@@ -83,6 +83,8 @@ svg{display:block}
 #pop.hint #btns{gap:12px;padding-top:21px}
 #pop.hint .pill{width:248px;min-width:0;height:84px;padding:0;font-size:49px;border-radius:28px}
 #pop.hint .pill:last-child{width:340px}
+#prules{display:none;position:absolute;right:22px;top:21px;font-size:34px;line-height:49px}
+#pop.hint #prules{display:block}
 .term,.why{color:#8fd3e2;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-align:left}
 .term{text-decoration-style:dotted}
 #pop.hint .def{font-size:.78em;line-height:1.300;color:#b9d3da;margin:2px 0 12px!important}
@@ -134,7 +136,7 @@ claude-share{position:absolute;right:26px}
   <div id="tools"></div>
  </section>
  <div id="shade"></div>
- <div id="pop" role="dialog" aria-modal="true" aria-labelledby="ph"><h2 id="ph"></h2><div id="txt"></div><div id="btns"></div></div>
+ <div id="pop" role="dialog" aria-modal="true" aria-labelledby="ph"><h2 id="ph"></h2><button id="prules" class="why">Rules</button><div id="txt"></div><div id="btns"></div></div>
  <div id="fade"></div>
 </div>
 <script src="game.js"></script>
