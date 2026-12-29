@@ -28,9 +28,9 @@ def model(p):
         if s.get(k): d[k]=cells(s[k])
     for k in('sandwich','little'):
         if s.get(k): d[k]=[(t,cells(c)) for t,c in s[k]]
-    c=CUSTOM.get(p['pad'],{}); fn=c.get('fn')
+    c=CUSTOM.get(p.get('pad'),{}); fn=c.get('fn')
     for k in('dotneg','xvneg'):
-        if FULL.get(p['pad'],{}).get(k): d[k]=1
+        if FULL.get(p.get('pad'),{}).get(k): d[k]=1
     try: solve({},d,fn)
     except Stop: pass
     return cap['m'].proto

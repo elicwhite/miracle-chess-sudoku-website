@@ -1,8 +1,13 @@
 # miracle-chess-sudoku-website
 
-A web page with 156 extra levels in the style of Cracking the Cryptic's *Miracle Sudoku* and *Chess Sudoku* apps: 25 miracle and 131 chess puzzles, first shown on the channel or its website between 2019 and 2026. The layout and controls follow a screen recording of the Miracle Sudoku iPhone app.
+A web page with 229 extra levels in the style of Cracking the Cryptic's *Miracle Sudoku* and *Chess Sudoku* apps:
 
-This is a fan-made project. It is not connected with Studio Goya or Cracking the Cryptic. Every puzzle belongs to its setter, who is named on its rules card.
+- **Miracle Sudoku** (25) and **Chess Sudoku** (131): first shown on the channel or its website between 2019 and 2026. Many of them have extra clues such as cages, thermometers and arrows.
+- **No Extra Rules** (73): from the puzzle portal of [Logic Masters Germany](https://logic-masters.de/Raetselportal/?chlang=en). Besides normal sudoku they use only knight's move, king's move and non-consecutive rules, alone or together.
+
+The layout and controls follow a screen recording of the Miracle Sudoku iPhone app.
+
+This is a fan-made project. It is not connected with Studio Goya or Cracking the Cryptic. Every puzzle belongs to its setter, who is named on its rules card next to a link to the original.
 
 ## Run it
 
@@ -60,7 +65,7 @@ Almost all hints were made by a solver, not written by hand. `tools/logic.js` lo
 
 ## Solutions
 
-A solver found exactly one solution for 153 puzzles. Three use the setter's own solution, which fits the rules but has not been proved to be the only one: Anti Ratio Miracle, Friendly Indexing Miracle and YYSL Knights.
+A solver found exactly one solution for 226 puzzles. Three use the setter's own solution, which fits the rules but has not been proved to be the only one: Anti Ratio Miracle, Friendly Indexing Miracle and YYSL Knights.
 
 ## Tests
 
@@ -87,6 +92,14 @@ This needs Python with `ortools`, and the puzzle downloads in `work/`. `tools/fe
 ```bash
 python3 tools/export.py puzzles.json data/res1.json data/res2.json data/res3.json data/res5.json data/spf_0.json data/spf_1.json data/spf_2.json data/spf_3.json
 ```
+
+`export.py` writes the Miracle and Chess packs only. This adds the No Extra Rules pack after them, and stops if any of its puzzles does not have exactly one solution:
+
+```bash
+python3 tools/logic_masters.py
+```
+
+Its list, `data/logic_masters.json`, holds the setter, date, level (1 to 5), rules and givens from each puzzle's page. The givens were read from the picture there. New puzzles go at the end of the list, because the hint files follow the order in `puzzles.json`.
 
 To rebuild the hints, read the rules out of the solver's model, run several of the workers side by side, then join their results:
 
