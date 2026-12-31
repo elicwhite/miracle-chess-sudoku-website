@@ -50,6 +50,7 @@ Added on top of the app:
 - Entering a digit removes it from the notes in its row, column and box.
 - With several cells selected, a digit is always a note: it is added where it is missing, or removed when every empty cell in the selection has it.
 - A digit's button turns grey once all nine are on the grid. Tapping it still highlights that digit.
+- The puzzle list marks every started game **In progress**, and its sort button has an In Progress order that puts those first, the latest on top. A grid cleared back to its givens no longer counts as started.
 - The notes button in the header, or the F key, fills every empty cell with the digits that the placed digits still allow. It uses row, column and box, chess and non-consecutive rules, no-repeat diagonals and cages, even and odd cells, and the grid-wide rules that a few puzzles have. It ignores clues such as cage totals, thermometers, lines and dots, and patterns such as an X-wing. Cells that already have notes only lose digits, so nothing removed by hand comes back.
 
 ## Hints

@@ -105,7 +105,7 @@ async function cloud(){if(!self.claude?.use)return;try{const[db,user]=await Prom
 
 /* ---------- scenes and layout ---------- */
 let all=[],pack='miracle',scene='home',P=null,sortBy=ls.get('sort')||0,openRow=null,rowsTop={};
-const SORT=['Difficulty','Number','Type','Unsolved'];
+const SORT=['Difficulty','Number','Type','Unsolved','In Progress'];
 function layout(){
  const W=innerWidth,H0=innerHeight,u=Math.min(W/588,H0/1045),H=H0/u,x=clamp((H-1045)/235,0,1),e=Math.max(0,H-1280)/2,L=(a,b)=>a+(b-a)*x,y=(i,v)=>$(i).style.top=v+'px',h=(i,v)=>$(i).style.height=v+'px';
  const st=$('stage');st.style.transform=`translate(${(W-588*u)/2}px,0) scale(${u})`;st.style.height=H+'px';
@@ -128,12 +128,14 @@ function renderHome(){for(const k in PACK){const l=inPack(k);$('pk-'+k).innerHTM
 function fitText(n,max,size){n.style.fontSize=size+'px';const w=n.scrollWidth;if(w>max)n.style.fontSize=Math.max(17,size*max/w)+'px'}
 // the original shrinks long type names to one common width
 const kindSize=k=>{const c=kindSize.c||(kindSize.c=document.createElement('canvas').getContext('2d'));c.font='29px Arimo,"Liberation Sans",Arial,sans-serif';return Math.max(18,Math.min(29,29*328/c.measureText(k).width))};
+// a game counts as in progress while its grid has something in it, so a cleared one is back to not started
+const going=p=>{const s=save[p.id];return!!s?.g&&!s.fin&&/[1-9a-z]/.test(s.g)};
 const starsOf=p=>star(!!save[p.id]?.done).repeat(p.stars);
-function sorted(){const l=inPack(pack),t=(a,b)=>a.stars-b.stars||a.n-b.n;return l.sort([t,(a,b)=>a.n-b.n,(a,b)=>a.spec_n-b.spec_n||a.kind.localeCompare(b.kind)||t(a,b),(a,b)=>!!save[a.id]?.done-!!save[b.id]?.done||t(a,b)][sortBy])}
+function sorted(){const l=inPack(pack),t=(a,b)=>a.stars-b.stars||a.n-b.n;return l.sort([t,(a,b)=>a.n-b.n,(a,b)=>a.spec_n-b.spec_n||a.kind.localeCompare(b.kind)||t(a,b),(a,b)=>!!save[a.id]?.done-!!save[b.id]?.done||t(a,b),(a,b)=>going(b)-going(a)||going(a)&&(save[b.id].t||0)-(save[a.id].t||0)||t(a,b)][sortBy])}
 function renderList(){const l=inPack(pack);$('total').innerHTML=I.star+`<span>${earned(l)} <small>/ ${l.reduce((n,p)=>n+p.stars,0)}</small></span>`;$('b-sort').innerHTML=I.star+`<span>${SORT[sortBy]}</span>`;$('b-sort').setAttribute('aria-label','Sorted by '+SORT[sortBy]+'. Change order');
- $('rows').innerHTML=sorted().map(p=>`<button class="row" data-id="${esc(p.id)}" aria-label="Puzzle ${p.n}, ${esc(p.kind)}, ${p.stars} stars${save[p.id]?.done?', solved':''}"><b>Puzzle #${p.n}</b><i style="font-size:${kindSize(p.kind).toFixed(1)}px">${esc(p.kind)}</i><span class="stars">${starsOf(p)}</span></button>`).join('')}
+ $('rows').innerHTML=sorted().map(p=>`<button class="row" data-id="${esc(p.id)}" aria-label="Puzzle ${p.n}, ${esc(p.kind)}, ${p.stars} stars${save[p.id]?.done?', solved':''}${going(p)?', in progress':''}"><b>Puzzle #${p.n}</b><i style="font-size:${kindSize(p.kind).toFixed(1)}px">${esc(p.kind)}</i><span class="stars">${starsOf(p)}</span>${going(p)?'<em>In progress</em>':''}</button>`).join('')}
 function openList(k){pack=k;closeDetail();renderList();show('list');$('rows').scrollTop=rowsTop[k]||0}
-function openDetail(p){openRow=p;const s=save[p.id],go=s?.g&&!s.fin;rowsTop[pack]=$('rows').scrollTop;$('d-n').textContent='Puzzle #'+p.n;$('d-k').textContent=p.kind;$('d-k').style.fontSize=kindSize(p.kind)+'px';$('d-s').innerHTML=starsOf(p);$('credit').textContent=`“${p.title}” by ${p.by}`;
+function openDetail(p){openRow=p;const s=save[p.id],go=going(p);rowsTop[pack]=$('rows').scrollTop;$('d-n').textContent='Puzzle #'+p.n;$('d-k').textContent=p.kind;$('d-k').style.fontSize=kindSize(p.kind)+'px';$('d-s').innerHTML=starsOf(p);$('credit').textContent=`“${p.title}” by ${p.by}`;
  draw($('pv'),p);const b=go?unpack(s.g):null;for(let i=0;i<81;i++)paintCell($('pv'),i,+p.given[i]||0,b?b.d[i]:0,0,0,0,0);
  $('best').innerHTML=s?.best?`BEST TIME<span>${fmt(s.best)}</span>`:go?`TIME SO FAR<span>${fmt(s.el||0)}</span>`:'';$('b-play').textContent=go?'Resume':'Play';$('rows').style.display='none';$('detail').style.display='block';hot()}
 function closeDetail(){openRow=null;$('detail').style.display='none';$('rows').style.display='block'}
@@ -171,7 +173,7 @@ function buildPeers(sp){const R=Array.from({length:81},()=>new Set()),reg=sp.reg
 const queen=i=>{const o=[],[r,c]=RC(i);for(let k=1;k<9;k++)for(const[a,b]of[[k,k],[k,-k],[-k,k],[-k,-k]])if(r+a>=0&&r+a<9&&c+b>=0&&c+b<9)o.push((r+a)*9+c+b);return o};
 const near=i=>{const[r,c]=RC(i),o=[];if(r)o.push(i-9);if(r<8)o.push(i+9);if(c)o.push(i-1);if(c<8)o.push(i+1);return o};
 const sees=(i,v)=>P.spec.queen&&P.spec.queen.includes(v)?new Set([...peers[i],...queen(i)]):v==9&&nine?nine[i]:peers[i];
-function start(p,quiet){P=p;peers=buildPeers(p.spec);nine=p.spec.nines?buildPeers({...p.spec,knight:1,king:1}):null;house=buildPeers({regions:p.spec.regions});const s=save[p.id];const go=s?.g&&!s.fin;if(!quiet){if(!go)dropView(p);else if(viewOf(p))hintsFor(p).catch(()=>{})}G=go?unpack(s.g):blank();el=go?s.el||0:0;sel=new Set();cur=-1;tool=prev='big';lit=0;past=[];next=[];solved=false;hintCells=[];warned=false;
+function start(p,quiet){P=p;peers=buildPeers(p.spec);nine=p.spec.nines?buildPeers({...p.spec,knight:1,king:1}):null;house=buildPeers({regions:p.spec.regions});const s=save[p.id];const go=quiet?s?.g&&!s.fin:going(p);if(!quiet){if(!go)dropView(p);else if(viewOf(p))hintsFor(p).catch(()=>{})}G=go?unpack(s.g):blank();el=go?s.el||0:0;sel=new Set();cur=-1;tool=prev='big';lit=0;past=[];next=[];solved=false;hintCells=[];warned=false;
  const sp=p.spec,ic=[];for(const k of['nonconsec','knight','king','queen','cages','thermos','arrows','sandwich'])if(sp[k]||sp.nines&&(k=='knight'||k=='king'))ic.push(I[k]);const std=['nines','nonconsec','knight','king','queen','cages','thermos','arrows','sandwich','slow'];if(Object.keys(sp).some(k=>!std.includes(k))||!ic.length)ic.push(I.other);$('icons').innerHTML=ic.join('');
  draw($('board'),p,true);show('game');layout();paint();clock();if(!quiet)setTimeout(()=>rulesPop(true),420)}
 function clock(){$('time').textContent=set.clock?fmt(el):''}
